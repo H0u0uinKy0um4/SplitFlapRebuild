@@ -140,15 +140,16 @@ dokončených. Drátové detaily jsou v [OTA modulů](../protocol/ota.md).
 samostatný MQTT topic. Výběr verze zobrazuje publikované verze typu `master-app`,
 nejprve stabilní a pak nejnovější `dev`. Home Assistant stáhne `.bin` až při
 zápisu, ověří SHA-256 a porovná `mqtt_compat` verze s integrací i s připojeným
-masterem. Známá neshoda zápis zablokuje; jedinou výjimkou je ladící přepínač.
+masterem. Známá neshoda zápis zablokuje; ladící přepínač je jen výjimkou pro
+kompatibilitu. Generace 3 navíc podepisuje `begin` párovacím tajemstvím
+z možností integrace a aktuálním challenge masteru.
 
 Po potvrzení master přijme obraz, ověří ho, zapíše do neaktivního OTA oddílu,
 restartuje se a publikuje novou verzi. Panel považuje aktualizaci za úspěšnou
 až po tomto znovupřipojení do pěti minut. Zrušení je možné během přijímání; po
 `flash` se master restartuje sám a tlačítko reset neexistuje. Pokud se nevrátí,
-použijte ruční obnovení přes ArduinoOTA (hostitel `SplFlp_Master`, port 3232,
-heslo z `OTA_PASSWORD`); panel tento port nikdy nepoužije. Viz
-[kontrakt protokolu](../protocol/master-ota.md).
+zkontrolujte TLS a párování a nahrajte firmware znovu přes USB: ArduinoOTA byl
+odstraněn. Viz [kontrakt protokolu](../protocol/master-ota.md).
 
 **Místní BIN (pokročilé)** přijímá místně sestavenou aplikaci `firmware.bin`.
 Očekávaná verze je volitelná; bez ní panel upozorní a potvrdí jen znovupřipojení.

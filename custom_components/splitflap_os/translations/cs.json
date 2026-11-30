@@ -6,11 +6,13 @@
         "description": "Zadejte MQTT prefix, který používá ESP32 master. Výchozí firmware používá `splitflap`.",
         "data": {
           "topic_prefix": "MQTT prefix",
-          "name": "Název displeje"
+          "name": "Název displeje",
+          "master_ota_key": "Párovací tajemství OTA masteru (nepovinné)"
         },
         "data_description": {
           "topic_prefix": "Stav se čte z `<prefix>/status` a příkazy se odesílají na `<prefix>/command/*`.",
-          "name": "Název zobrazený v Home Assistantu a v postranním panelu."
+          "name": "Název zobrazený v Home Assistantu a v postranním panelu.",
+          "master_ota_key": "64 hexadecimálních znaků vypsaných na USB sériovém portu masteru. Potřeba jen pro zápis do masteru."
         }
       }
     },
@@ -18,22 +20,30 @@
       "single_instance_allowed": "Split-Flap OS je již nakonfigurován. V jedné instanci Home Assistantu lze spravovat pouze jeden displej."
     },
     "error": {
-      "invalid_prefix": "Použijte neprázdný MQTT prefix bez zástupných znaků + nebo #."
+      "invalid_prefix": "Použijte neprázdný MQTT prefix bez zástupných znaků + nebo #.",
+      "invalid_master_ota_key": "Párovací tajemství musí mít přesně 64 hexadecimálních znaků."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Možnosti Split-Flap OS",
-        "description": "Změňte MQTT prefix nebo název displeje. Po uložení se integrace znovu načte.",
+        "description": "Změňte MQTT prefix, název displeje nebo párovací tajemství OTA masteru. Po uložení se integrace znovu načte.",
         "data": {
           "topic_prefix": "MQTT prefix",
-          "name": "Název displeje"
+          "name": "Název displeje",
+          "master_ota_key": "Párovací tajemství OTA masteru (nepovinné)"
+        },
+        "data_description": {
+          "topic_prefix": "Stav se čte z `<prefix>/status` a příkazy se odesílají na `<prefix>/command/*`.",
+          "name": "Název zobrazený v Home Assistantu a v postranním panelu.",
+          "master_ota_key": "64 hexadecimálních znaků vypsaných na USB sériovém portu masteru. Prázdná hodnota zápis do masteru zakáže."
         }
       }
     },
     "error": {
-      "invalid_prefix": "Použijte neprázdný MQTT prefix bez zástupných znaků + nebo #."
+      "invalid_prefix": "Použijte neprázdný MQTT prefix bez zástupných znaků + nebo #.",
+      "invalid_master_ota_key": "Párovací tajemství musí mít přesně 64 hexadecimálních znaků."
     }
   },
   "services": {

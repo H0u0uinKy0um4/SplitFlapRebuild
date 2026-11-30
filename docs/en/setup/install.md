@@ -8,9 +8,16 @@
 - The **MQTT** integration configured and connected to the broker the master
   uses. The integration does not bundle an MQTT client.
 - SplitFlap Master firmware that publishes `<prefix>/status` (JSON, retained)
-  and subscribes to `<prefix>/command/{display,sync,scan,update,calibrate,firmware}`.
+  and subscribes to
+  `<prefix>/command/{display,sync,scan,update,calibrate,firmware,master_firmware}`.
 - The MQTT topic prefix used by the master. The default firmware uses
   `splitflap`.
+- For **master OTA only**, master firmware with MQTT compatibility 3 (for
+  example `1.3.0.0`) and certificate-verified TLS on port **8883**. Configure
+  the same TLS broker in Home Assistant's MQTT integration, with the broker CA
+  and an `MQTT_HOST` matching its CN/SAN. The master fails closed when the CA is
+  missing; `SPLFLAP_MQTT_TLS=0` is an explicit lab opt-out, never a silent
+  fallback.
 
 ## HACS (custom repository)
 
@@ -34,12 +41,16 @@ Lovelace resource entry is needed.
 | --- | --- | --- |
 | MQTT topic prefix | `splitflap` | Must not be empty and must not contain `+` or `#`. |
 | Display name | `Split-Flap Display` | Used in entity names and `entity_id`s. |
+| Master OTA pairing secret | empty | Optional: the 64 hex characters printed on the master's hardware USB serial port. Required only to flash the master; exactly 64 hex characters or empty. |
 
 Only **one** config entry is allowed, matching the single-master firmware.
 Adding a second one aborts with `single_instance_allowed`.
 
-Both values can be changed later in the integration's **Configure** dialog. The
-entry reloads after saving; entity IDs do not change when you rename the display.
+All three values can be changed later in the integration's **Configure**
+dialog. The entry reloads after saving; entity IDs do not change when you rename
+the display. The secret is stored only in the config entry, is never shown in
+the panel or snapshots, and is redacted from logs. Leave it empty to keep master
+flashing unavailable. See [master OTA](../protocol/master-ota.md#pairing-and-authorization).
 
 ## First run
 

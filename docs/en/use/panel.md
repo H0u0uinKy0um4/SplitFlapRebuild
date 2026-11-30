@@ -143,15 +143,16 @@ separate MQTT topic. The release picker lists published `master-app` builds,
 stable first and then the latest `dev` build. Home Assistant downloads the
 `.bin` only when you flash it, checks its SHA-256, and checks the release's
 `mqtt_compat` against both this integration and the connected master. A known
-mismatch blocks the flash; the debug switch is the only bypass.
+mismatch blocks the flash; the debug switch is the only compatibility bypass.
+Compatibility 3 also signs `begin` with the pairing secret from the integration
+options and the master's current challenge.
 
 After confirmation the master collects the image, verifies it, writes it to the
 inactive OTA partition, reboots, and publishes its new version. The panel
 considers the update successful only after that reconnect, within five minutes.
 Cancel is available while collecting; after `flash` the master reboots on its
-own and there is no reset button. If it does not come back, use manual
-ArduinoOTA recovery (host `SplFlp_Master`, port 3232, password from
-`OTA_PASSWORD`); the panel never uses that port. See the
+own and there is no reset button. If it does not come back, check TLS and
+pairing, then reflash over USB: ArduinoOTA has been removed. See the
 [protocol contract](../protocol/master-ota.md).
 
 **Local BIN (advanced)** accepts a locally built app-only `firmware.bin`. An

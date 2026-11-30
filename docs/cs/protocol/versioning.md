@@ -20,13 +20,14 @@ Master obě strany propojuje, takže nese obě čísla. Protokol bootloaderu OTA
 
 ```text
 modul    <bus>.<vydání>               1.0.1      bus 1, vydání 0.1
-master   <bus>.<mqtt>.<vydání>        1.2.0.0    bus 1, mqtt 2, vydání 0.0
-HA       <mqtt>.<vydání>              2.0.3      mqtt 2, vydání 0.3
+master   <bus>.<mqtt>.<vydání>        1.3.0.0    bus 1, mqtt 3, vydání 0.0
+HA       <mqtt>.<vydání>              3.0.0      mqtt 3, vydání 0.0
 ```
 
-Verzi s MQTT generací 2 koordinují všechny tři repozitáře pod značkou
-`mqtt-compat-2`. Verze masteru je `1.2.0.0`, Home Assistant `2.0.3`. Firmware
-modulu MQTT generaci nenese.
+Verzi s MQTT generací 3 koordinují všechny tři repozitáře pod značkou
+`mqtt-compat-3`. Přidává párovací klíč, challenge pro každé spuštění a podepsaný
+příkaz `begin` pro OTA masteru; nemění protokol bootloaderu. Verze masteru je
+`1.3.0.0`, Home Assistant `3.0.0`. Firmware modulu MQTT generaci nenese.
 
 ## Kontroly
 
@@ -38,9 +39,10 @@ modulu MQTT generaci nenese.
   modulu.
 - [OTA masteru](master-ota.md) je přísnější: `mqtt_compat` verze musí odpovídat
   integraci i připojenému masteru. Známá neshoda zápis zablokuje, neznámá
-  generace masteru upozorní. Jedinou výjimkou je přepínač
-  `Debug: allow incompatible firmware`, který známou neshodu převede na
-  upozornění, ne na vyhovující kompatibilitu.
+  generace masteru upozorní. Generace 3 navíc vyžaduje párovací tajemství vypsané
+  přes USB a čerstvý online challenge pro podpis `begin`. Jedinou výjimkou pro
+  kompatibilitu je přepínač `Debug: allow incompatible firmware`, který známou
+  neshodu převede na upozornění; nikdy neobchází autorizaci.
 - Pokud master verzi vůbec nehlásí, panel ji označí jako neznámou a nebude
   předpokládat kompatibilitu.
 - Generace sběrnice masteru je pro běžný provoz jen diagnostická; Home Assistant

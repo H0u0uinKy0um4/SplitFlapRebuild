@@ -96,7 +96,11 @@ export const normalizeLayoutError = (error) => {
   if (!text) return null;
   // Stable backend error codes from the firmware release commands are already
   // translation keys; do not treat them as raw layout wording.
-  if (text.startsWith("firmware_release_")) {
+  if (
+    text.startsWith("firmware_release_") ||
+    text.startsWith("master_ota_") ||
+    text.startsWith("master_firmware_")
+  ) {
     return { code: text, params: {} };
   }
   for (const rule of LAYOUT_ERROR_RULES) {
@@ -217,6 +221,10 @@ const normalizeMasterOta = (raw) => {
   const info = raw && typeof raw === "object" ? raw : {};
   const state = String(info.state || "idle");
   const progress = Number(info.progress);
+  const challenge =
+    typeof info.challenge === "string" && /^[0-9a-f]{32}$/.test(info.challenge)
+      ? info.challenge
+      : null;
   return {
     state,
     progress: Number.isFinite(progress)
@@ -227,6 +235,8 @@ const normalizeMasterOta = (raw) => {
     version: firstNonNull(info.version),
     target_version: firstNonNull(info.target_version),
     error: firstNonNull(info.error),
+    challenge,
+    paired: info.paired === true,
   };
 };
 

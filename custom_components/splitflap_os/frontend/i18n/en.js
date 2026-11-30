@@ -293,7 +293,7 @@ export const PANEL = {
   master_ota_version_mismatch:
     "The master reconnected with {actual}, but {expected} was expected.",
   master_ota_reconnect_timeout:
-    "The master did not reconnect within five minutes. Use ArduinoOTA recovery.",
+    "The master did not reconnect within five minutes. Recover it over USB.",
   master_ota_failed: "The master reported a failed update: {error}",
   master_ota_cancelled: "Master update cancelled; no image was applied.",
   master_ota_cancel_requested: "Master update cancel requested.",
@@ -304,6 +304,17 @@ export const PANEL = {
   master_ota_no_file: "Choose a firmware.bin first.",
   master_ota_not_bin: "Use an app-only firmware.bin image.",
   master_ota_read_failed: "Could not read the file: {error}",
+  master_ota_pairing_missing:
+    "No pairing secret is configured. Enter the 64 characters printed on the master's USB serial port in the integration options.",
+  master_ota_challenge_missing:
+    "No current master challenge. Wait for a fresh online status payload, then retry.",
+  master_ota_paired_invalid:
+    "The master reported an invalid pairing state; wait for a fresh status payload.",
+  master_ota_challenge_stale:
+    "The master rejected the challenge. It is stale; wait for a fresh status payload and retry.",
+  master_ota_auth_failed:
+    "The master rejected authorization. Check the pairing secret in the integration options.",
+  master_ota_size_invalid: "The master image size is invalid.",
   master_release_option: "{version} · {channel}",
   master_release_summary:
     "{version} · MQTT compat {mqtt} · bus compat {bus}",
@@ -318,7 +329,7 @@ export const PANEL = {
   master_release_local_compat_unknown:
     "This integration does not report its MQTT compatibility.",
   master_release_version_invalid:
-    "The expected version must look like 1.2.0.0.",
+    "The expected version must look like 1.3.0.0.",
   master_release_version_unknown: "No expected version was supplied.",
   master_firmware_image_invalid: "The master image is empty or too large.",
   master_firmware_checksum_mismatch:

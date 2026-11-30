@@ -27,10 +27,10 @@ SHA256 = hashlib.sha256(HEX.encode("utf-8")).hexdigest()
 MANIFEST_URL = "https://github.com/example/releases/download/dev/firmware.json"
 IMAGE_URL = "https://github.com/example/releases/download/dev/firmware.hex"
 MASTER_MANIFEST_URL = (
-    "https://github.com/example/releases/download/v1.2.0.0/firmware.json"
+    "https://github.com/example/releases/download/v1.3.0.0/firmware.json"
 )
 MASTER_IMAGE_URL = (
-    "https://github.com/example/releases/download/v1.2.0.0/firmware.bin"
+    "https://github.com/example/releases/download/v1.3.0.0/firmware.bin"
 )
 MASTER_BIN = b"\xe9\x00\x00\xa0"
 MASTER_SHA256 = hashlib.sha256(MASTER_BIN).hexdigest()
@@ -41,12 +41,12 @@ def master_manifest(**overrides):
         "schema": 1,
         "kind": "master-app",
         "channel": "stable",
-        "version": "1.2.0.0",
-        "mqtt_compat": 2,
+        "version": "1.3.0.0",
+        "mqtt_compat": 3,
         "bus_compat": 1,
         "image": "firmware.bin",
         "sha256": MASTER_SHA256,
-        "notes": "dual OTA partitions with rollback",
+        "notes": "paired master OTA over TLS",
     }
     data.update(overrides)
     return data
@@ -54,7 +54,7 @@ def master_manifest(**overrides):
 
 def github_master_release(document, published: str = "2026-11-26T10:01:00Z"):
     return {
-        "tag_name": "v1.2.0.0",
+        "tag_name": "v1.3.0.0",
         "published_at": published,
         "assets": [
             {
@@ -291,16 +291,16 @@ class ParseMasterManifestTests(unittest.TestCase):
     def test_accepts_a_valid_master_manifest(self) -> None:
         release = firmware_releases.parse_master_manifest(
             master_manifest(),
-            tag="v1.2.0.0",
+            tag="v1.3.0.0",
             published_at="2026-11-26T10:01:00Z",
             image_url=MASTER_IMAGE_URL,
             manifest_url=MASTER_MANIFEST_URL,
         )
-        self.assertEqual(release.version, "1.2.0.0")
-        self.assertEqual(release.mqtt_compat, 2)
+        self.assertEqual(release.version, "1.3.0.0")
+        self.assertEqual(release.mqtt_compat, 3)
         self.assertEqual(release.bus_compat, 1)
         self.assertEqual(release.sha256, MASTER_SHA256)
-        self.assertEqual(release.notes, "dual OTA partitions with rollback")
+        self.assertEqual(release.notes, "paired master OTA over TLS")
 
     def test_rejects_wrong_kind_asset_or_version_shape(self) -> None:
         for override in (
@@ -316,7 +316,7 @@ class ParseMasterManifestTests(unittest.TestCase):
                 with self.assertRaises(firmware_releases.FirmwareReleaseError):
                     firmware_releases.parse_master_manifest(
                         master_manifest(**override),
-                        tag="v1.2.0.0",
+                        tag="v1.3.0.0",
                         published_at="",
                         image_url=MASTER_IMAGE_URL,
                         manifest_url=MASTER_MANIFEST_URL,
@@ -327,24 +327,24 @@ class MasterCompatibilityTests(unittest.TestCase):
     def test_both_mqtt_generations_must_match(self) -> None:
         release = firmware_releases.parse_master_manifest(
             master_manifest(),
-            tag="v1.2.0.0",
+            tag="v1.3.0.0",
             published_at="",
             image_url=MASTER_IMAGE_URL,
             manifest_url=MASTER_MANIFEST_URL,
         )
         ok = firmware_releases.check_master_compatibility(
-            release, mqtt_compat=2, master_mqtt_compat=2
+            release, mqtt_compat=3, master_mqtt_compat=3
         )
         self.assertEqual(ok.level, "ok")
 
         local = firmware_releases.check_master_compatibility(
-            release, mqtt_compat=1, master_mqtt_compat=2
+            release, mqtt_compat=1, master_mqtt_compat=3
         )
         self.assertTrue(local.blocked)
         self.assertIn("master_release_mqtt_mismatch", local.codes)
 
         master = firmware_releases.check_master_compatibility(
-            release, mqtt_compat=2, master_mqtt_compat=1
+            release, mqtt_compat=3, master_mqtt_compat=1
         )
         self.assertTrue(master.blocked)
         self.assertIn("master_release_master_mqtt_mismatch", master.codes)
@@ -352,13 +352,13 @@ class MasterCompatibilityTests(unittest.TestCase):
     def test_unknown_master_generation_warns_and_bus_is_diagnostic(self) -> None:
         release = firmware_releases.parse_master_manifest(
             master_manifest(bus_compat=9),
-            tag="v1.2.0.0",
+            tag="v1.3.0.0",
             published_at="",
             image_url=MASTER_IMAGE_URL,
             manifest_url=MASTER_MANIFEST_URL,
         )
         result = firmware_releases.check_master_compatibility(
-            release, mqtt_compat=2, master_mqtt_compat=None
+            release, mqtt_compat=3, master_mqtt_compat=None
         )
         self.assertEqual(result.level, "warn")
         self.assertIn("master_release_master_mqtt_unknown", result.codes)
@@ -385,17 +385,17 @@ class MasterCatalogTests(IsolatedAsyncioTestCase):
             kind=firmware_releases.MASTER_MANIFEST_KIND,
         )
         listed = await catalog.list(
-            refresh=True, mqtt_compat=2, master_mqtt_compat=2
+            refresh=True, mqtt_compat=3, master_mqtt_compat=3
         )
-        self.assertEqual(listed["releases"][0]["version"], "1.2.0.0")
+        self.assertEqual(listed["releases"][0]["version"], "1.3.0.0")
         with self.assertRaises(firmware_releases.FirmwareReleaseError):
             await catalog.list(refresh=True)
 
-        release = await catalog.get("v1.2.0.0")
+        release = await catalog.get("v1.3.0.0")
         self.assertEqual(await catalog.fetch_image(release), MASTER_BIN)
 
         document["sha256"] = "0" * 64
-        bad_release = await catalog.get("v1.2.0.0", refresh=True)
+        bad_release = await catalog.get("v1.3.0.0", refresh=True)
         with self.assertRaises(firmware_releases.FirmwareReleaseError) as caught:
             await catalog.fetch_image(bad_release)
         self.assertEqual(
@@ -423,7 +423,7 @@ class MasterCatalogTests(IsolatedAsyncioTestCase):
             fetch_bytes,
             kind=firmware_releases.MASTER_MANIFEST_KIND,
         )
-        release = await catalog.get("v1.2.0.0")
+        release = await catalog.get("v1.3.0.0")
         self.assertEqual(await catalog.fetch_image(release), image)
 
         oversized = b"\xe9" * (firmware_releases.MASTER_OTA_MAX_SIZE + 1)
@@ -433,7 +433,7 @@ class MasterCatalogTests(IsolatedAsyncioTestCase):
 
         big_release = firmware_releases.parse_master_manifest(
             master_manifest(sha256=hashlib.sha256(oversized).hexdigest()),
-            tag="v1.2.0.0",
+            tag="v1.3.0.0",
             published_at="",
             image_url=MASTER_IMAGE_URL,
             manifest_url=MASTER_MANIFEST_URL,

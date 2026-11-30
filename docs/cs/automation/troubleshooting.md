@@ -35,15 +35,18 @@
 
 | Příznak | Co zkontrolovat |
 | --- | --- |
-| Seznam verzí masteru je prázdný | Firmware masteru musí hlásit `mqtt_compat` 2; v GitHub Releases hledejte manifest `master-app` se souborem `firmware.bin`. |
-| Zápis blokuje kompatibilita | `mqtt_compat` verze musí odpovídat integraci (2) i připojenému masteru. Jen ladící přepínač sníží známou neshodu na upozornění. |
-| Master se znovu nepřipojí | Počkejte až pět minut na očekávanou verzi. Master se po špatném obrazu sám vrátí; pokud dál neodpovídá, použijte ruční ArduinoOTA na hostiteli `SplFlp_Master`, port 3232, heslo z `OTA_PASSWORD`. |
+| Seznam verzí masteru je prázdný | Firmware masteru musí hlásit `mqtt_compat` 3; v GitHub Releases hledejte manifest `master-app` se souborem `firmware.bin`. |
+| Zápis blokuje kompatibilita | `mqtt_compat` verze musí odpovídat integraci (3) i připojenému masteru. Jen ladící přepínač sníží známou neshodu na upozornění; autorizaci neobchází. |
+| Panel hlásí zastaralý challenge | Master se restartoval nebo `!pair` otočil klíč po přečtení statusu. Počkejte na čerstvý online status payload a zkuste to znovu. |
+| Panel hlásí selhanou autorizaci | Zkontrolujte 64hex párovací tajemství v možnostech integrace. Musí odpovídat hodnotě vypsané na hardwarovém USB sériovém portu masteru. |
+| Master se vůbec nepřipojí | Nastavte `MQTT_CA_CERT`, aby `MQTT_HOST` odpovídal certifikátu brokeru, a používejte TLS port 8883 i v MQTT integraci Home Assistantu. Tiché nouzové přepnutí na nešifrovaný přenos neexistuje. |
+| Master se znovu nepřipojí | Počkejte až pět minut na očekávanou verzi. Master se po špatném obrazu sám vrátí; pokud dál neodpovídá, nahrajte firmware přes USB. ArduinoOTA už neexistuje. |
 | Místní BIN upozorní na verzi | Nebyla zadaná očekávaná verze, takže se potvrzuje jen znovupřipojení. Zadejte verzi pro úplnou kontrolu. |
 | Zápis do masteru je odmítnut během OTA modulu | OTA masteru a OTA modulů sdílejí jedno místo. Počkejte na dokončení relace modulu. |
 | Zrušení nic nedělá | Zrušení se přijímá jen během shromažďování obrazu. Po `flash` se master sám restartuje; akce reset neexistuje. |
 
-Panel se nikdy nepřipojuje na IP masteru ani na port ArduinoOTA; celý kontrakt
-je v [OTA masteru](../protocol/master-ota.md).
+Panel se nikdy nepřipojuje na IP masteru; pole `ip` je jen diagnostické. Celý
+kontrakt je v [OTA masteru](../protocol/master-ota.md).
 
 ## Debug logování
 

@@ -32,7 +32,9 @@ Home Assistant                         ESP32 master                 Moduly
 - Firmware SplitFlap Master publikující `<prefix>/status` a poslouchající na
   `<prefix>/command/{display,sync,scan,update,calibrate,firmware,master_firmware}`.
   Aktualizace masteru (`master_firmware`) vyžaduje firmware masteru s MQTT
-  kompatibilitou 2; starší mastery dál fungují pro zobrazování a OTA modulů.
+  kompatibilitou 3, TLS na portu 8883 a párovací tajemství vypsané přes USB
+  v možnostech integrace. Starší mastery dál fungují pro zobrazování a OTA
+  modulů.
 
 ## Rychlý start
 
@@ -65,8 +67,8 @@ Home Assistant                         ESP32 master                 Moduly
 | Část | Formát | Příklad | Osa |
 | --- | --- | --- | --- |
 | Modul | `<bus>.<vydání>` | `1.0.1` | RS485 sběrnice |
-| Master | `<bus>.<mqtt>.<vydání>` | `1.2.0.0` | sběrnice + MQTT |
-| Home Assistant | `<mqtt>.<vydání>` | `2.0.3` | MQTT |
+| Master | `<bus>.<mqtt>.<vydání>` | `1.3.0.0` | sběrnice + MQTT |
+| Home Assistant | `<mqtt>.<vydání>` | `3.0.0` | MQTT |
 
 Neshoda v `mqtt_compat` zobrazí upozornění, ale nezastaví zobrazování. Aktualizace
 masteru navíc vyžaduje, aby generace MQTT integrace i připojeného masteru

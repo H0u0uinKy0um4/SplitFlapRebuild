@@ -293,7 +293,7 @@ export const PANEL = {
   master_ota_version_mismatch:
     "Master se znovu připojil s verzí {actual}, očekávána byla {expected}.",
   master_ota_reconnect_timeout:
-    "Master se do pěti minut znovu nepřipojil. Použijte obnovení přes ArduinoOTA.",
+    "Master se do pěti minut znovu nepřipojil. Obnovte ho přes USB.",
   master_ota_failed: "Master oznámil selhání aktualizace: {error}",
   master_ota_cancelled: "Aktualizace masteru zrušena; nebyl aplikován žádný obraz.",
   master_ota_cancel_requested: "Požadavek na zrušení aktualizace masteru odeslán.",
@@ -304,6 +304,17 @@ export const PANEL = {
   master_ota_no_file: "Nejprve vyberte soubor firmware.bin.",
   master_ota_not_bin: "Použijte obraz firmware.bin pouze s aplikací.",
   master_ota_read_failed: "Soubor se nepodařilo přečíst: {error}",
+  master_ota_pairing_missing:
+    "Není nastaveno párovací tajemství. Zadejte 64 znaků vypsaných na USB sériovém portu masteru v možnostech integrace.",
+  master_ota_challenge_missing:
+    "Master nemá aktuální výzvu. Počkejte na čerstvý online stav a zkuste to znovu.",
+  master_ota_paired_invalid:
+    "Master oznámil neplatný párovací stav; počkejte na čerstvý stav.",
+  master_ota_challenge_stale:
+    "Master odmítl výzvu, protože je zastaralá. Počkejte na čerstvý stav a zkuste to znovu.",
+  master_ota_auth_failed:
+    "Master odmítl autorizaci. Zkontrolujte párovací tajemství v možnostech integrace.",
+  master_ota_size_invalid: "Neplatná velikost obrazu masteru.",
   master_release_option: "{version} · {channel}",
   master_release_summary:
     "{version} · kompatibilita MQTT {mqtt} · sběrnice {bus}",
@@ -319,7 +330,7 @@ export const PANEL = {
   master_release_local_compat_unknown:
     "Tato integrace nehlásí svou kompatibilitu MQTT.",
   master_release_version_invalid:
-    "Očekávaná verze musí mít tvar 1.2.0.0.",
+    "Očekávaná verze musí mít tvar 1.3.0.0.",
   master_release_version_unknown: "Nebyla zadána očekávaná verze.",
   master_firmware_image_invalid: "Obraz masteru je prázdný nebo příliš velký.",
   master_firmware_checksum_mismatch:

@@ -55,10 +55,10 @@ Canonical shape (abridged):
 {
   "state": "online",
   "text": "HELLO",
-  "version": "1.2.0.0",
+  "version": "1.3.0.0",
   "bus_compat": 1,
-  "mqtt_compat": 2,
-  "compat": 2,
+  "mqtt_compat": 3,
+  "compat": 3,
   "ip": "10.0.1.42",
   "scanning": false,
   "modules_count": 7,
@@ -87,7 +87,11 @@ Canonical shape (abridged):
     }
   ],
   "ota": {"state": "idle"},
-  "master_ota": {"state": "idle"}
+  "master_ota": {
+    "state": "idle",
+    "challenge": "0123456789abcdef0123456789abcdef",
+    "paired": false
+  }
 }
 ```
 
@@ -162,8 +166,8 @@ entering edge during every move. See
 | Module looks offline right after a move | Expected: the refresh is deferred by 5 s. |
 | `Cannot display: module N lacks 'X'` | The reported drum lacks the character. Nothing was sent. |
 | OTA rejected | Another session is active, the image is too large, or the bootloader protocol is unknown. |
-| Master OTA blocked | The release `mqtt_compat` differs from this integration or the connected master. See [master OTA](master-ota.md). |
-| Master OTA timed out | The master did not reconnect with the expected version within five minutes; use manual ArduinoOTA recovery. |
+| Master OTA blocked | The release `mqtt_compat` differs from this integration or the connected master, or the pairing secret/challenge is unusable. See [master OTA](master-ota.md). |
+| Master OTA timed out | The master did not reconnect with the expected version within five minutes. Check TLS and pairing, then recover over USB; ArduinoOTA no longer exists. |
 | Version warning | Master `mqtt_compat` differs from `MQTT_COMPAT`. |
 
 More in [troubleshooting](../automation/troubleshooting.md).

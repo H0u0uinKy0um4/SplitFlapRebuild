@@ -21,13 +21,15 @@ either compatibility axis.
 
 ```text
 slave    <bus>.<release>              1.0.1      bus 1, release 0.1
-master   <bus>.<mqtt>.<release>       1.2.0.0    bus 1, mqtt 2, release 0.0
-HA       <mqtt>.<release>             2.0.3      mqtt 2, release 0.3
+master   <bus>.<mqtt>.<release>       1.3.0.0    bus 1, mqtt 3, release 0.0
+HA       <mqtt>.<release>             3.0.0      mqtt 3, release 0.0
 ```
 
-The MQTT generation 2 release is coordinated across the three repositories
-with the tag `mqtt-compat-2`. The master release is `1.2.0.0`; Home Assistant is
-`2.0.3`. Slave firmware does not carry an MQTT generation.
+The MQTT generation 3 release is coordinated across the three repositories
+with the tag `mqtt-compat-3`. It adds a pairing key, a per-boot challenge and a
+signed `begin` command to master OTA; it does not change the bootloader
+protocol. The master release is `1.3.0.0`; Home Assistant is `3.0.0`. Slave
+firmware does not carry an MQTT generation.
 
 ## Checks
 
@@ -39,9 +41,11 @@ with the tag `mqtt-compat-2`. The master release is `1.2.0.0`; Home Assistant is
   cancellation, or a module reset.
 - [Master OTA](master-ota.md) is stricter: the release's `mqtt_compat` must match
   both this integration and the connected master. A known mismatch blocks the
-  flash; an unknown master generation warns. The
-  `Debug: allow incompatible firmware` switch is the only bypass, and turns a
-  known mismatch into a warning rather than forcing compatibility.
+  flash; an unknown master generation warns. Generation 3 additionally needs
+  the USB-printed pairing secret and a fresh online challenge to sign `begin`.
+  The `Debug: allow incompatible firmware` switch is the only compatibility
+  bypass, and turns a known mismatch into a warning rather than forcing
+  compatibility; it never skips authorization.
 - If the master predates the version protocol, the panel reports the version as
   unknown instead of assuming compatibility.
 - The master's bus generation is diagnostic only for display traffic; Home

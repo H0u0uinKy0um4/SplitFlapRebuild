@@ -7,6 +7,8 @@ so the normalization and validation can be tested under plain Python.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 from typing import Any, Final
 
@@ -49,7 +51,7 @@ MASTER_FIRMWARE_ACTION_CANCEL: Final = "cancel"
 
 #: Upper bound for an app-only ESP32 image. The master uses two 1.875 MiB app
 #: slots (min_spiffs.csv), so this is the largest image Home Assistant will
-#: ship. The published mqtt-compat-2 image is 1,477,664 bytes and must fit.
+#: ship. The published mqtt-compat-3 image is 1,477,664 bytes and must fit.
 MASTER_OTA_MAX_SIZE: Final = 0x1E0000  # 1,966,080 bytes (one app slot)
 
 #: Image bytes per chunk (10,920 base64 characters). The master reserves a
@@ -68,6 +70,13 @@ MASTER_OTA_CHUNK_PAUSE_SECONDS: Final = 0.02
 MASTER_OTA_REBOOT_TIMEOUT_SECONDS: Final = 300
 
 _MASTER_VERSION_PATTERN = re.compile(r"^\d+\.(\d+)\.\d+\.\d+$")
+_CHALLENGE_PATTERN = re.compile(r"^[0-9a-f]{32}$")
+_KEY_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+_DIGEST_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+
+#: Domain separator fixed by the master's OtaAuthorization contract. Never
+#: derive this from JSON key order or payload formatting.
+MASTER_OTA_AUTH_PREFIX: Final = "sf-master-ota-v3"
 
 
 def master_mqtt_from_version(version: Any) -> int | None:
@@ -77,6 +86,89 @@ def master_mqtt_from_version(version: Any) -> int | None:
         return None
     match = _MASTER_VERSION_PATTERN.match(version.strip())
     return int(match.group(1)) if match else None
+
+
+def clean_master_ota_key(value: Any) -> str:
+    """Normalize a pairing secret to 64 lowercase hex characters.
+
+    An empty value means "not configured" (master OTA simply cannot be used).
+    A malformed value is rejected rather than silently truncated, because the
+    master would reject the HMAC anyway.
+    """
+
+    cleaned = str(value or "").strip().lower()
+    if not cleaned:
+        return ""
+    if not _KEY_PATTERN.fullmatch(cleaned):
+        raise ValueError("invalid_master_ota_key")
+    return cleaned
+
+
+def master_ota_auth_message(
+    challenge: str, version: str, size: int, sha256: str
+) -> str:
+    """Return the exact canonical bytes covered by the pairing HMAC."""
+
+    return (
+        f"{MASTER_OTA_AUTH_PREFIX}\n"
+        f"{challenge}\n"
+        f"{version}\n"
+        f"{int(size)}\n"
+        f"{sha256}"
+    )
+
+
+def master_ota_auth(
+    *,
+    pairing_secret: str,
+    challenge: str,
+    version: str,
+    size: int,
+    sha256: str,
+) -> str:
+    """Sign a master ``begin`` command; raises a stable error code if invalid.
+
+    This module is Home Assistant free so the signature can be checked against
+    the master's published test vector without a running server.
+    """
+
+    key_text = clean_master_ota_key(pairing_secret)
+    if not key_text:
+        raise ValueError("master_ota_pairing_missing")
+    if not isinstance(challenge, str) or not _CHALLENGE_PATTERN.fullmatch(challenge):
+        raise ValueError("master_ota_challenge_missing")
+    if not isinstance(version, str) or not _MASTER_VERSION_PATTERN.fullmatch(version):
+        raise ValueError("master_release_version_invalid")
+    if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+        raise ValueError("master_ota_size_invalid")
+    if not isinstance(sha256, str) or not _DIGEST_PATTERN.fullmatch(sha256):
+        raise ValueError("master_firmware_checksum_mismatch")
+
+    message = master_ota_auth_message(challenge, version, size, sha256)
+    digest = hmac.new(
+        bytes.fromhex(key_text), message.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return digest
+
+
+def master_ota_challenge(status: Any) -> str:
+    """Return a usable challenge from normalized master OTA status.
+
+    ``paired`` is a strict additive status flag. A missing/non-boolean value is
+    treated as corrupt status and refuses the flash; a legitimate ``False``
+    means the key has not been used yet, so the first signed ``begin`` is still
+    allowed to pair the master.
+    """
+
+    if not isinstance(status, dict):
+        raise ValueError("master_ota_challenge_missing")
+    paired = status.get("paired")
+    if not isinstance(paired, bool):
+        raise ValueError("master_ota_paired_invalid")
+    challenge = status.get("challenge")
+    if not isinstance(challenge, str) or not _CHALLENGE_PATTERN.fullmatch(challenge):
+        raise ValueError("master_ota_challenge_missing")
+    return challenge
 
 
 def normalize_master_ota(raw: Any) -> dict[str, Any]:
@@ -95,6 +187,8 @@ def normalize_master_ota(raw: Any) -> dict[str, Any]:
         "version": None,
         "target_version": None,
         "error": None,
+        "challenge": None,
+        "paired": False,
     }
     if not isinstance(raw, dict):
         return result
@@ -113,6 +207,13 @@ def normalize_master_ota(raw: Any) -> dict[str, Any]:
         value = raw.get(field)
         if isinstance(value, str) and value.strip():
             result[field] = value.strip()
+
+    challenge = raw.get("challenge")
+    if isinstance(challenge, str) and _CHALLENGE_PATTERN.fullmatch(challenge.strip()):
+        result["challenge"] = challenge.strip()
+    paired = raw.get("paired")
+    if isinstance(paired, bool):
+        result["paired"] = paired
 
     return result
 

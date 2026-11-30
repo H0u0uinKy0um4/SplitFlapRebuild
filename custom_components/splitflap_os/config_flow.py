@@ -11,12 +11,14 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 
 from .const import (
+    CONF_MASTER_OTA_KEY,
     CONF_NAME,
     CONF_TOPIC_PREFIX,
     DEFAULT_DEVICE_NAME,
     DEFAULT_TOPIC_PREFIX,
     DOMAIN,
 )
+from .master_ota import clean_master_ota_key
 
 
 def _clean_prefix(value: Any) -> str:
@@ -47,8 +49,21 @@ def _schema(defaults: dict[str, str]) -> vol.Schema:
                 CONF_NAME,
                 default=defaults.get(CONF_NAME, DEFAULT_DEVICE_NAME),
             ): str,
+            vol.Optional(
+                CONF_MASTER_OTA_KEY,
+                default=defaults.get(CONF_MASTER_OTA_KEY, ""),
+            ): str,
         }
     )
+
+
+def _clean_master_key(user_input: dict[str, Any]) -> str:
+    """Normalize the optional pairing secret; report a field-level error."""
+
+    try:
+        return clean_master_ota_key(user_input.get(CONF_MASTER_OTA_KEY))
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
 
 
 class SplitFlapOSConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -71,12 +86,21 @@ class SplitFlapOSConfigFlow(ConfigFlow, domain=DOMAIN):
                     data_schema=_schema(user_input),
                     errors={CONF_TOPIC_PREFIX: "invalid_prefix"},
                 )
+            try:
+                key = _clean_master_key(user_input)
+            except vol.Invalid:
+                return self.async_show_form(
+                    step_id="user",
+                    data_schema=_schema(user_input),
+                    errors={CONF_MASTER_OTA_KEY: "invalid_master_ota_key"},
+                )
             name = _clean_name(user_input[CONF_NAME])
             return self.async_create_entry(
                 title=name,
                 data={
                     CONF_TOPIC_PREFIX: prefix,
                     CONF_NAME: name,
+                    CONF_MASTER_OTA_KEY: key,
                 },
             )
 
@@ -105,6 +129,14 @@ class SplitFlapOSOptionsFlow(OptionsFlow):
                     data_schema=_schema(user_input),
                     errors={CONF_TOPIC_PREFIX: "invalid_prefix"},
                 )
+            try:
+                key = _clean_master_key(user_input)
+            except vol.Invalid:
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=_schema(user_input),
+                    errors={CONF_MASTER_OTA_KEY: "invalid_master_ota_key"},
+                )
             name = _clean_name(user_input[CONF_NAME])
             self.hass.config_entries.async_update_entry(entry, title=name)
             return self.async_create_entry(
@@ -112,6 +144,7 @@ class SplitFlapOSOptionsFlow(OptionsFlow):
                 data={
                     CONF_TOPIC_PREFIX: prefix,
                     CONF_NAME: name,
+                    CONF_MASTER_OTA_KEY: key,
                 },
             )
 
@@ -122,6 +155,11 @@ class SplitFlapOSOptionsFlow(OptionsFlow):
             ),
             CONF_NAME: entry.options.get(
                 CONF_NAME, entry.data.get(CONF_NAME, entry.title)
+            ),
+            # Show the stored value so saving an unrelated option cannot wipe
+            # the pairing secret. It remains an integration-only value.
+            CONF_MASTER_OTA_KEY: entry.options.get(
+                CONF_MASTER_OTA_KEY, entry.data.get(CONF_MASTER_OTA_KEY, "")
             ),
         }
         return self.async_show_form(step_id="init", data_schema=_schema(defaults))

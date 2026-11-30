@@ -94,10 +94,11 @@ Poznámky:
 ## master_firmware
 
 Aktualizuje samotný ESP32 master; tento topic poslouchá jen firmware s MQTT
-kompatibilitou 2. Akce jsou `begin` (s `version`, `sha256`, `size`), `chunk`
-(s `data` v base64), `flash` a `cancel`. Akce `reset` neexistuje: při neúspěšném
-startu se master vrátí sám. Celý kontrakt, pole statusu a kontrola kompatibility
-jsou v [OTA masteru](master-ota.md).
+kompatibilitou 3. Akce jsou `begin` (s `version`, `sha256`, `size`, `challenge`
+a HMAC `auth`), `chunk` (s `data` v base64), `flash` a `cancel`. Akce `reset`
+neexistuje: při neúspěšném startu se master vrátí sám. Celý kontrakt, párování,
+požadavky na TLS, pole statusu a kontrola kompatibility jsou v
+[OTA masteru](master-ota.md).
 
 ## Viz také
 

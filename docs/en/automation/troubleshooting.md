@@ -35,15 +35,19 @@
 
 | Symptom | Check |
 | --- | --- |
-| Master release list is empty | Master firmware must publish `mqtt_compat` 2; check GitHub Releases for a `master-app` manifest with `firmware.bin`. |
-| Flash is blocked by compatibility | The release `mqtt_compat` must match both this integration (2) and the connected master. Only the debug switch downgrades a known mismatch to a warning. |
-| Master does not reconnect | Wait up to five minutes for the expected version. The master rolls back a bad image automatically; if it still does not answer, use manual ArduinoOTA at host `SplFlp_Master`, port 3232, password from `OTA_PASSWORD`. |
+| Master release list is empty | Master firmware must publish `mqtt_compat` 3; check GitHub Releases for a `master-app` manifest with `firmware.bin`. |
+| Flash is blocked by compatibility | The release `mqtt_compat` must match both this integration (3) and the connected master. Only the debug switch downgrades a known mismatch to a warning; it never skips authorization. |
+| Panel reports a stale challenge | The master rebooted or `!pair` rotated the key after the status was read. Wait for a fresh online status payload and retry. |
+| Panel reports failed authorization | Check the 64-hex pairing secret in the integration options. It must match the value printed on the master's hardware USB serial port. |
+| Master does not connect at all | Provision `MQTT_CA_CERT`, make `MQTT_HOST` match the broker certificate, and use TLS port 8883 in Home Assistant's MQTT integration too. There is no silent plaintext fallback. |
+| Master does not reconnect | Wait up to five minutes for the expected version. The master rolls back a bad image automatically; if it still does not answer, reflash over USB. ArduinoOTA no longer exists. |
 | Local BIN upload warns about the version | No expected version was supplied, so only the reconnect is confirmed. Provide the version for a full check. |
 | Master flash is refused while flashing a module | Master OTA and slave OTA share one slot. Wait for the module session to finish. |
 | Cancel does nothing | Cancel is accepted only while the master is collecting. After `flash` it reboots automatically; there is no reset action. |
 
-The panel never connects to the master's IP or the ArduinoOTA port; see
-[master OTA](../protocol/master-ota.md) for the full contract.
+The panel never connects to the master's IP; the retained `ip` field is
+diagnostic only. See [master OTA](../protocol/master-ota.md) for the full
+contract.
 
 ## Debug logging
 

@@ -59,8 +59,10 @@ def raw_payload() -> dict:
             "received": 2048,
             "size": 10240,
             "version": "1.1.0.0",
-            "target_version": "1.2.0.0",
+            "target_version": "1.3.0.0",
             "error": "",
+            "challenge": "0123456789abcdef0123456789abcdef",
+            "paired": True,
         },
         "ip": "10.0.1.42",
     }
@@ -134,7 +136,11 @@ class AliasResolutionTests(unittest.TestCase):
         self.assertEqual(status.master_ip, "10.0.1.42")
         self.assertEqual(status.master_ota["state"], "collecting")
         self.assertEqual(status.master_ota["progress"], 20)
-        self.assertEqual(status.master_ota["target_version"], "1.2.0.0")
+        self.assertEqual(status.master_ota["target_version"], "1.3.0.0")
+        self.assertEqual(
+            status.master_ota["challenge"], "0123456789abcdef0123456789abcdef"
+        )
+        self.assertIs(status.master_ota["paired"], True)
         self.assertIsNone(status.master_ota["error"])
         snapshot = panel_snapshot(status)
         self.assertEqual(snapshot["master_ip"], "10.0.1.42")
@@ -211,6 +217,31 @@ class StateFlowTests(unittest.TestCase):
         module = panel_snapshot(status, online=False)["modules"][0]
         self.assertFalse(module["online"])
         self.assertEqual(module["state"], "online")
+
+    def test_offline_payload_cannot_replace_the_ota_challenge(self) -> None:
+        status = module_status.ModuleStatus()
+        status.ingest(raw_payload(), online=True)
+        expected = dict(status.master_ota)
+
+        # A retained offline/will payload may still carry old OTA fields. The
+        # challenge is a live credential input, so it must not survive from a
+        # payload the master did not send while online.
+        status.ingest(
+            {
+                "state": "offline",
+                "master_ota": {
+                    "state": "done",
+                    "challenge": "ffffffffffffffffffffffffffffffff",
+                    "paired": False,
+                    "target_version": "9.9.9.9",
+                },
+            },
+            online=False,
+        )
+        self.assertEqual(status.master_ota, expected)
+        self.assertEqual(
+            panel_snapshot(status, online=False)["master_ota"], expected
+        )
 
     def test_only_count_can_be_updated_without_a_module_list(self) -> None:
         status = module_status.ModuleStatus()

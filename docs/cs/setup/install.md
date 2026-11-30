@@ -8,8 +8,15 @@
 - Integrace **MQTT** nastavená a připojená ke brokeru, který používá master.
   Integrace si MQTT klienta nenese.
 - Firmware SplitFlap Master, který publikuje `<prefix>/status` (JSON, retained)
-  a odebírá `<prefix>/command/{display,sync,scan,update,calibrate,firmware}`.
+  a odebírá
+  `<prefix>/command/{display,sync,scan,update,calibrate,firmware,master_firmware}`.
 - MQTT topic prefix, který master používá. Výchozí firmware používá `splitflap`.
+- Pro **OTA masteru** firmware s MQTT kompatibilitou 3 (například `1.3.0.0`) a
+  ověřené TLS připojení na portu **8883**. Stejný TLS broker nastavte i v MQTT
+  integraci Home Assistantu s CA certifikátem brokeru a `MQTT_HOST` odpovídajícím
+  CN/SAN. Chybějící CA způsobí, že master připojení odmítne;
+  `SPLFLAP_MQTT_TLS=0` je explicitní laboratorní výjimka, ne tiché nouzové
+  řešení.
 
 ## HACS (vlastní repozitář)
 
@@ -33,12 +40,16 @@ záznam v Lovelace není potřeba.
 | --- | --- | --- |
 | MQTT topic prefix | `splitflap` | Nesmí být prázdný ani obsahovat `+` nebo `#`. |
 | Název displeje | `Split-Flap Display` | Používá se v názvech entit a v `entity_id`. |
+| Párovací tajemství OTA masteru | prázdné | Volitelné: 64 hex znaků vypsaných na hardwarovém USB sériovém portu masteru. Potřeba jen pro zápis do masteru; přesně 64 hex znaků nebo prázdné. |
 
 Je povolena jen **jedna** konfigurační položka, což odpovídá firmwaru s jedním
 masterem. Přidání druhé skončí chybou `single_instance_allowed`.
 
-Obě hodnoty lze později změnit v dialogu **Konfigurovat**. Po uložení se položka
-znovu načte; přejmenování displeje nemění `entity_id`.
+Všechny tři hodnoty lze později změnit v dialogu **Konfigurovat**. Po uložení se
+položka znovu načte; přejmenování displeje nemění `entity_id`. Tajemství se ukládá
+jen do konfigurační položky, neobjevuje se v panelu ani ve snímcích a v logech je
+skryté. Prázdná hodnota znamená, že zápis do masteru není dostupný. Viz
+[OTA masteru](../protocol/master-ota.md#parovani-a-autorizace).
 
 ## První spuštění
 

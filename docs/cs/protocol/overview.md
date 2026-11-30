@@ -53,10 +53,10 @@ Základní tvar (zkráceno):
 {
   "state": "online",
   "text": "HELLO",
-  "version": "1.2.0.0",
+  "version": "1.3.0.0",
   "bus_compat": 1,
-  "mqtt_compat": 2,
-  "compat": 2,
+  "mqtt_compat": 3,
+  "compat": 3,
   "ip": "10.0.1.42",
   "scanning": false,
   "modules_count": 7,
@@ -85,7 +85,11 @@ Základní tvar (zkráceno):
     }
   ],
   "ota": {"state": "idle"},
-  "master_ota": {"state": "idle"}
+  "master_ota": {
+    "state": "idle",
+    "challenge": "0123456789abcdef0123456789abcdef",
+    "paired": false
+  }
 }
 ```
 
@@ -160,8 +164,8 @@ znovu referencuje náběžnou hranu hall senzoru. Viz
 | Modul se po pohybu jeví offline | Očekávané: obnovení se odkládá o 5 s. |
 | `Cannot display: module N lacks 'X'` | Hlášený buben znak neobsahuje. Nic se neodeslalo. |
 | OTA odmítnuta | Běží jiná relace, obraz je příliš velký nebo je neznámý protokol bootloaderu. |
-| OTA masteru zablokována | `mqtt_compat` verze se liší od integrace nebo připojeného masteru. Viz [OTA masteru](master-ota.md). |
-| OTA masteru vypršela | Master se do pěti minut znovu nepřipojil s očekávanou verzí; použijte ruční obnovení přes ArduinoOTA. |
+| OTA masteru zablokována | `mqtt_compat` verze se liší od integrace nebo připojeného masteru, nebo je nepoužitelné párovací tajemství/challenge. Viz [OTA masteru](master-ota.md). |
+| OTA masteru vypršela | Master se do pěti minut znovu nepřipojil s očekávanou verzí. Zkontrolujte TLS a párování a obnovte přes USB; ArduinoOTA už neexistuje. |
 | Upozornění na verzi | `mqtt_compat` masteru se liší od `MQTT_COMPAT`. |
 
 Více v [řešení potíží](../automation/troubleshooting.md).

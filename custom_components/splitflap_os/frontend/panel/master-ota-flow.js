@@ -21,6 +21,15 @@ const SLAVE_ACTIVE_STATES = new Set([
 const DEFAULT_POLL_MS = 1000;
 const DEFAULT_REBOOT_TIMEOUT_MS = 300000; // five minutes, matching the backend contract
 
+/** Master-side refusal text becomes a stable, translated panel key. */
+const statusErrorCode = (raw) => {
+  const text = String(raw || "").toLowerCase();
+  if (text.includes("challenge mismatch")) return "master_ota_challenge_stale";
+  if (text.includes("authorization failed")) return "master_ota_auth_failed";
+  if (text.includes("pairing")) return "master_ota_pairing_missing";
+  return "master_ota_failed";
+};
+
 export function createMasterOtaFlow({
   snapshot,
   send,
@@ -76,7 +85,11 @@ export function createMasterOtaFlow({
       targetVersion: job
         ? job.targetVersion
         : info.target_version || null,
-      error: job ? job.error : info.error || null,
+      error: job
+        ? job.error
+        : info.error
+          ? statusErrorCode(info.error)
+          : null,
       remainingSeconds:
         deadline != null && running
           ? Math.max(0, Math.ceil((deadline - now()) / 1000))
@@ -157,7 +170,7 @@ export function createMasterOtaFlow({
       const current = String(c.master_version || "");
       if (phase() === "rebooting" || c.online === false) sawReboot = true;
       if (phase() === "failed") {
-        return settle(mine, "failed", "master_ota_failed", {
+        return settle(mine, "failed", statusErrorCode(info.error), {
           error: info.error || "",
         });
       }

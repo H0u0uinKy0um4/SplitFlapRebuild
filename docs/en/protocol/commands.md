@@ -93,11 +93,12 @@ Notes:
 
 ## master_firmware
 
-Updates the ESP32 master itself; only firmware with MQTT compatibility 2 listens
-on this topic. The actions are `begin` (with `version`, `sha256`, `size`), `chunk`
-(with base64 `data`), `flash`, and `cancel`. There is no `reset`: a failed boot
-rolls back automatically. The full contract, status fields, and compatibility
-gate are in [master OTA](master-ota.md).
+Updates the ESP32 master itself; only firmware with MQTT compatibility 3 listens
+on this topic. The actions are `begin` (with `version`, `sha256`, `size`,
+`challenge`, and the HMAC `auth`), `chunk` (with base64 `data`), `flash`, and
+`cancel`. There is no `reset`: a failed boot rolls back automatically. The full
+contract, pairing, TLS requirements, status fields, and compatibility gate are
+in [master OTA](master-ota.md).
 
 ## See also
 

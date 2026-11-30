@@ -14,7 +14,7 @@ import { createMasterOtaFlow } from "../custom_components/splitflap_os/frontend/
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 function harness({
-  version = "1.2.0.0",
+  version = "1.3.0.0",
   online = true,
   masterOta = { state: "idle" },
   slaveOta = { state: "idle" },
@@ -91,7 +91,7 @@ test("view starts idle and refuses unknown actions", async () => {
     running: false,
     phase: "idle",
     progress: null,
-    version: "1.2.0.0",
+    version: "1.3.0.0",
     targetVersion: null,
     error: null,
     remainingSeconds: null,
@@ -110,20 +110,20 @@ test("view starts idle and refuses unknown actions", async () => {
 test("a release flash waits for the reboot and the expected version", async () => {
   const h = harness();
   const pending = h.flow.act("flash_release", {
-    tag: "v1.2.1.0",
-    version: "1.2.1.0",
+    tag: "v1.3.1.0",
+    version: "1.3.1.0",
   });
   await flush();
 
   assert.deepEqual(h.requests, [
     {
       type: "flash_master_firmware_release",
-      payload: { release: "v1.2.1.0" },
+      payload: { release: "v1.3.1.0" },
     },
   ]);
   assert.equal(h.flow.view().running, true);
   assert.equal(h.flow.view().phase, "uploading");
-  assert.equal(h.flow.view().targetVersion, "1.2.1.0");
+  assert.equal(h.flow.view().targetVersion, "1.3.1.0");
 
   await step(h, { master_ota: { state: "collecting", progress: 40 } });
   assert.equal(h.flow.view().phase, "collecting");
@@ -134,7 +134,7 @@ test("a release flash waits for the reboot and the expected version", async () =
 
   await step(h, {
     online: true,
-    master_version: "1.2.1.0",
+    master_version: "1.3.1.0",
     master_ota: { state: "done", progress: 100 },
   });
 
@@ -200,7 +200,7 @@ test("slave OTA, an active master session and a running job all block flashing",
   await step(h, { online: false, master_ota: { state: "rebooting" } });
   await step(h, {
     online: true,
-    master_version: "1.4.0.0",
+    master_version: "1.3.2.0",
     master_ota: { state: "done" },
   });
   await pending;
@@ -220,11 +220,49 @@ test("cancel is only accepted while the master is collecting", async () => {
   );
 });
 
+test("master-side refusals become stable translated error keys", () => {
+  const cases = [
+    ["master firmware challenge mismatch", "master_ota_challenge_stale"],
+    ["master firmware authorization failed", "master_ota_auth_failed"],
+    ["pairing secret missing", "master_ota_pairing_missing"],
+    ["some other refusal", "master_ota_failed"],
+  ];
+  for (const [error, code] of cases) {
+    const h = harness({
+      masterOta: { state: "failed", error },
+    });
+    assert.equal(h.flow.view().error, code, error);
+  }
+});
+
+test("a rejection during the reconnect wait settles with the translated key", async () => {
+  const h = harness();
+  const pending = h.flow.act("flash_release", {
+    tag: "v1.3.0.0",
+    version: "1.3.0.0",
+  });
+  await flush();
+
+  await step(h, {
+    master_ota: {
+      state: "failed",
+      error: "Master firmware authorization failed",
+    },
+  });
+  assert.deepEqual(await pending, {
+    ok: false,
+    code: "master_ota_auth_failed",
+  });
+  assert.ok(
+    h.toasts.some((toast) => toast.key === "master_ota_auth_failed"),
+  );
+});
+
 test("missing reconnect reports a timeout and a wrong version a mismatch", async () => {
   const h = harness({ overrides: { rebootTimeoutMs: 30 } });
   const pending = h.flow.act("flash_release", {
-    tag: "v1.2.1.0",
-    version: "1.2.1.0",
+    tag: "v1.3.1.0",
+    version: "1.3.1.0",
   });
   await flush();
   for (let i = 0; i < 3; i += 1) {
@@ -239,14 +277,14 @@ test("missing reconnect reports a timeout and a wrong version a mismatch", async
 
   const mismatch = harness({ overrides: { rebootTimeoutMs: 30 } });
   const second = mismatch.flow.act("flash_release", {
-    tag: "v1.2.1.0",
-    version: "1.2.1.0",
+    tag: "v1.3.1.0",
+    version: "1.3.1.0",
   });
   await flush();
   await step(mismatch, { online: false, master_ota: { state: "rebooting" } });
   await step(mismatch, {
     online: true,
-    master_version: "1.2.0.9",
+    master_version: "1.3.0.9",
     master_ota: { state: "done" },
   });
   // One sleep remains before the deadline expires.
@@ -259,6 +297,6 @@ test("missing reconnect reports a timeout and a wrong version a mismatch", async
   const toast = mismatch.toasts.find(
     (item) => item.key === "master_ota_version_mismatch"
   );
-  assert.equal(toast.params.actual, "1.2.0.9");
-  assert.equal(toast.params.expected, "1.2.1.0");
+  assert.equal(toast.params.actual, "1.3.0.9");
+  assert.equal(toast.params.expected, "1.3.1.0");
 });

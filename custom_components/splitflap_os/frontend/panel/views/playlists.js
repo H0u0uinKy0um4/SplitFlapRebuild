@@ -1,6 +1,6 @@
 /** Playlists tab: builder and saved playlists. */
 
-import { escapeAttr, escapeHtml } from "../../utils.js?v=2.0.3";
+import { escapeAttr, escapeHtml } from "../../utils.js?v=3.0.0";
 
 export const PanelMixin = (Base) =>
   class extends Base {

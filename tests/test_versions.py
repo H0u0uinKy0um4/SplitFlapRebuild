@@ -78,6 +78,11 @@ class VersionLockstepTests(unittest.TestCase):
         self.version = const_version(self.const_text)
         self.compat = const_mqtt_compat(self.const_text)
 
+    def test_paired_master_ota_generation_is_pinned(self) -> None:
+        # Master firmware 1.3.0.0 requires the HMAC challenge/pairing contract.
+        self.assertEqual(self.compat, 3)
+        self.assertEqual(self.version, "3.0.0")
+
     def test_version_is_compatible_with_mqtt_compat(self) -> None:
         match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", self.version)
         self.assertIsNotNone(

@@ -1,7 +1,7 @@
 /** Apps tab: app launcher grid. */
 
-import { APP_ICONS } from "../../constants.js?v=2.0.3";
-import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=2.0.3";
+import { APP_ICONS } from "../../constants.js?v=3.0.0";
+import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=3.0.0";
 
 export const PanelMixin = (Base) =>
   class extends Base {

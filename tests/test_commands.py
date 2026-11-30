@@ -454,12 +454,12 @@ class ReleaseCommandTests(unittest.TestCase):
 class MasterReleaseCommandTests(unittest.TestCase):
     """Panel-only master update commands, exercised behind the shared seam."""
 
-    def _release(self, mqtt_compat: int = 2) -> firmware_releases.MasterFirmwareRelease:
+    def _release(self, mqtt_compat: int = 3) -> firmware_releases.MasterFirmwareRelease:
         return firmware_releases.MasterFirmwareRelease(
-            tag="v1.2.0.0",
+            tag="v1.3.0.0",
             published_at="2026-11-26T00:00:00Z",
             channel="stable",
-            version="1.2.0.0",
+            version="1.3.0.0",
             mqtt_compat=mqtt_compat,
             bus_compat=1,
             sha256="ab" * 32,
@@ -468,7 +468,7 @@ class MasterReleaseCommandTests(unittest.TestCase):
             manifest_url="https://example.test/firmware.json",
         )
 
-    def _runtime(self, release, *, master_mqtt_compat=2):
+    def _runtime(self, release, *, master_mqtt_compat=3):
         class Catalog:
             def __init__(self) -> None:
                 self.calls: list[tuple[str, dict[str, Any]]] = []
@@ -491,7 +491,7 @@ class MasterReleaseCommandTests(unittest.TestCase):
                 self.master_mqtt_compat = master_mqtt_compat
 
             def snapshot(self):
-                return {"mqtt_compat": 2, "master_ota": {"state": "idle"}}
+                return {"mqtt_compat": 3, "master_ota": {"state": "idle"}}
 
             async def async_flash_master_image(self, image, **kwargs):
                 self.calls.append((image, kwargs))
@@ -519,8 +519,8 @@ class MasterReleaseCommandTests(unittest.TestCase):
                     "list",
                     {
                         "refresh": True,
-                        "mqtt_compat": 2,
-                        "master_mqtt_compat": 2,
+                        "mqtt_compat": 3,
+                        "master_mqtt_compat": 3,
                         "allow_incompatible": False,
                     },
                 )
@@ -535,13 +535,13 @@ class MasterReleaseCommandTests(unittest.TestCase):
                 "flash_master_firmware",
                 {
                     "base64": base64.b64encode(image).decode("ascii"),
-                    "version": "1.2.0.0",
+                    "version": "1.3.0.0",
                 },
                 runtime,
             )
         )
         self.assertTrue(outcome.ok, outcome.message)
-        self.assertEqual(coordinator.calls, [(image, {"version": "1.2.0.0", "sha256": None})])
+        self.assertEqual(coordinator.calls, [(image, {"version": "1.3.0.0", "sha256": None})])
         self.assertEqual(outcome.result["compatibility"]["level"], "ok")
 
     def test_local_upload_with_incompatible_version_is_blocked(self) -> None:
@@ -551,7 +551,7 @@ class MasterReleaseCommandTests(unittest.TestCase):
                 "flash_master_firmware",
                 {
                     "base64": base64.b64encode(b"\xaa").decode("ascii"),
-                    "version": "1.1.0.0",
+                    "version": "1.2.0.0",
                 },
                 runtime,
             )
@@ -564,23 +564,23 @@ class MasterReleaseCommandTests(unittest.TestCase):
         runtime, coordinator = self._runtime(self._release())
         outcome = asyncio.run(
             commands.execute_command(
-                "flash_master_firmware_release", {"release": "v1.2.0.0"}, runtime
+                "flash_master_firmware_release", {"release": "v1.3.0.0"}, runtime
             )
         )
         self.assertTrue(outcome.ok, outcome.message)
         self.assertEqual(
             coordinator.calls,
-            [(b"\xaa\xbb\xcc", {"version": "1.2.0.0", "sha256": "ab" * 32})],
+            [(b"\xaa\xbb\xcc", {"version": "1.3.0.0", "sha256": "ab" * 32})],
         )
-        self.assertEqual(outcome.result["release"]["version"], "1.2.0.0")
+        self.assertEqual(outcome.result["release"]["version"], "1.3.0.0")
 
     def test_release_blocked_when_master_reports_another_generation(self) -> None:
         runtime, coordinator = self._runtime(
-            self._release(), master_mqtt_compat=1
+            self._release(), master_mqtt_compat=2
         )
         outcome = asyncio.run(
             commands.execute_command(
-                "flash_master_firmware_release", {"release": "v1.2.0.0"}, runtime
+                "flash_master_firmware_release", {"release": "v1.3.0.0"}, runtime
             )
         )
         self.assertFalse(outcome.ok)

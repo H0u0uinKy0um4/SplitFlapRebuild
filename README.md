@@ -32,7 +32,8 @@ Home Assistant                         ESP32 master                 Slaves
 - SplitFlap Master firmware publishing `<prefix>/status` and listening on
   `<prefix>/command/{display,sync,scan,update,calibrate,firmware,master_firmware}`.
   Master self-update (`master_firmware`) needs master firmware with MQTT
-  compatibility 2; older masters keep working for display and slave OTA.
+  compatibility 3, TLS on port 8883, and the USB-printed pairing secret in the
+  integration options. Older masters keep working for display and slave OTA.
 
 ## Quick start
 
@@ -63,8 +64,8 @@ Home Assistant                         ESP32 master                 Slaves
 | Part | Format | Example | Axis |
 | --- | --- | --- | --- |
 | Slave | `<bus>.<release>` | `1.0.1` | RS485 bus |
-| Master | `<bus>.<mqtt>.<release>` | `1.2.0.0` | bus + MQTT |
-| Home Assistant | `<mqtt>.<release>` | `2.0.3` | MQTT |
+| Master | `<bus>.<mqtt>.<release>` | `1.3.0.0` | bus + MQTT |
+| Home Assistant | `<mqtt>.<release>` | `3.0.0` | MQTT |
 
 A mismatch in `mqtt_compat` shows a warning but does not stop display traffic.
 Master self-update additionally requires both the integration's and the

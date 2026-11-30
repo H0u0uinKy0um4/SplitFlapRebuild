@@ -6,11 +6,13 @@
         "description": "Enter the MQTT topic prefix used by the ESP32 master. The default firmware uses `splitflap`.",
         "data": {
           "topic_prefix": "MQTT topic prefix",
-          "name": "Display name"
+          "name": "Display name",
+          "master_ota_key": "Master OTA pairing secret (optional)"
         },
         "data_description": {
           "topic_prefix": "Status is read from <prefix>/status and commands are sent to <prefix>/command/*.",
-          "name": "Name shown in Home Assistant and on the sidebar panel."
+          "name": "Name shown in Home Assistant and on the sidebar panel.",
+          "master_ota_key": "The 64 hexadecimal characters printed on the master's USB serial port. Required only for flashing the master."
         }
       }
     },
@@ -18,22 +20,30 @@
       "single_instance_allowed": "Split-Flap OS is already configured. Only one display can be managed per Home Assistant instance."
     },
     "error": {
-      "invalid_prefix": "Use a non-empty MQTT prefix without + or # wildcards."
+      "invalid_prefix": "Use a non-empty MQTT prefix without + or # wildcards.",
+      "invalid_master_ota_key": "The pairing secret must be exactly 64 hexadecimal characters."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Split-Flap OS options",
-        "description": "Change the MQTT prefix or display name. The integration reloads after saving.",
+        "description": "Change the MQTT prefix, display name or master OTA pairing secret. The integration reloads after saving.",
         "data": {
           "topic_prefix": "MQTT topic prefix",
-          "name": "Display name"
+          "name": "Display name",
+          "master_ota_key": "Master OTA pairing secret (optional)"
+        },
+        "data_description": {
+          "topic_prefix": "Status is read from <prefix>/status and commands are sent to <prefix>/command/*.",
+          "name": "Name shown in Home Assistant and on the sidebar panel.",
+          "master_ota_key": "The 64 hexadecimal characters printed on the master's USB serial port. Leave empty to disable master flashing."
         }
       }
     },
     "error": {
-      "invalid_prefix": "Use a non-empty MQTT prefix without + or # wildcards."
+      "invalid_prefix": "Use a non-empty MQTT prefix without + or # wildcards.",
+      "invalid_master_ota_key": "The pairing secret must be exactly 64 hexadecimal characters."
     }
   },
   "services": {

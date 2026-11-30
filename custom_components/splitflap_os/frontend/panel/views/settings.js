@@ -1,7 +1,7 @@
 /** Settings tab: display/app settings, drums, OTA and system info. */
 
-import { DOMAIN, VERSION } from "../../constants.js?v=2.0.3";
-import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=2.0.3";
+import { DOMAIN, VERSION } from "../../constants.js?v=3.0.0";
+import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=3.0.0";
 
 const checkedSettingValue = (value) =>
   value === true ||
@@ -190,7 +190,7 @@ export const PanelMixin = (Base) =>
                       <input id="masterOtaFile" type="file" accept=".bin,application/octet-stream">
                       <label class="field">
                         <span>${this._t('master_ota_expected_version')}</span>
-                        <input id="masterOtaExpectedVersion" type="text" placeholder="1.2.0.0">
+                        <input id="masterOtaExpectedVersion" type="text" placeholder="1.3.0.0">
                       </label>
                       <button class="btn secondary" data-action="flash-master-firmware">${this._t('master_ota_flash_local')}</button>
                       <span class="muted">${this._t('master_ota_local_help')}</span>

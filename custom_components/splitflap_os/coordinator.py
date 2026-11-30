@@ -13,7 +13,7 @@ import hashlib
 import json
 import logging
 import zlib
-from typing import Any
+from typing import Any, Final
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     COMMAND_TOPICS,
+    CONF_MASTER_OTA_KEY,
     CONF_TOPIC_PREFIX,
     COORDINATOR_STORAGE_VERSION,
     DEFAULT_DEVICE_NAME,
@@ -42,6 +43,9 @@ from .master_ota import (
     MASTER_OTA_CHUNK_PAUSE_SECONDS,
     MASTER_OTA_MAX_SIZE,
     MASTER_OTA_STATES_ACTIVE,
+    clean_master_ota_key,
+    master_ota_auth,
+    master_ota_challenge,
 )
 from .module_status import (
     ModuleStatus,
@@ -53,6 +57,13 @@ from .ota import OTA_APP_MAX_SIZE, OTA_CHUNK_BYTES, OTA_STATES_ACTIVE
 from .positions import POSITION_MAP_UNSET
 
 _LOGGER = logging.getLogger(__name__)
+
+# Fields that must never reach a log line. The pairing secret itself is read
+# from the config entry and is never part of a command payload; `auth` is sent
+# to the master but is still a credential and stays out of debug output.
+_REDACTED_LOG_FIELDS: Final = frozenset(
+    {"auth", "key", "secret", "password", CONF_MASTER_OTA_KEY}
+)
 
 
 class SplitFlapCoordinator:
@@ -399,7 +410,11 @@ class SplitFlapCoordinator:
             return
         topic = f"{self.prefix}/{COMMAND_TOPICS[command]}"
         await mqtt.async_publish(self.hass, topic, json.dumps(payload))
-        _LOGGER.debug("Published to %s: %s", topic, payload)
+        safe_payload = {
+            key: "<redacted>" if key in _REDACTED_LOG_FIELDS else value
+            for key, value in payload.items()
+        }
+        _LOGGER.debug("Published to %s: %s", topic, safe_payload)
 
     async def async_show_chars(
         self,
@@ -672,18 +687,48 @@ class SplitFlapCoordinator:
                 f"a master firmware session is already running ({master_state})"
             )
 
+    @property
+    def _master_ota_key(self) -> str:
+        """Pairing secret from the config entry, never from runtime state."""
+
+        entry = self.entry
+        raw = entry.options.get(
+            CONF_MASTER_OTA_KEY, entry.data.get(CONF_MASTER_OTA_KEY, "")
+        )
+        return clean_master_ota_key(raw)
+
     async def async_master_firmware_begin(
         self, *, version: str, sha256: str, size: int
     ) -> None:
-        """Start a master self-update collection."""
+        """Start a signed master self-update collection.
 
+        Firmware generation 3 authorizes ``begin`` with an HMAC over the
+        current online challenge. Fail before publishing when the pairing key,
+        challenge or status shape is unusable: the master would reject the
+        command anyway, and a partially staged session must never start.
+        """
+
+        challenge = master_ota_challenge(self.status.master_ota)
+        pairing_secret = self._master_ota_key
+        clean_version = str(version or "").strip()
+        clean_sha256 = str(sha256 or "").strip().lower()
+        clean_size = int(size)
+        auth = master_ota_auth(
+            pairing_secret=pairing_secret,
+            challenge=challenge,
+            version=clean_version,
+            size=clean_size,
+            sha256=clean_sha256,
+        )
         await self._publish(
             "master_firmware",
             {
                 "action": "begin",
-                "version": str(version or ""),
-                "sha256": str(sha256),
-                "size": int(size),
+                "version": clean_version,
+                "sha256": clean_sha256,
+                "size": clean_size,
+                "challenge": challenge,
+                "auth": auth,
             },
         )
 
