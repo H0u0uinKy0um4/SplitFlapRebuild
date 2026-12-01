@@ -21,13 +21,14 @@ Master obě strany propojuje, takže nese obě čísla. Protokol bootloaderu OTA
 ```text
 modul    <bus>.<vydání>               1.0.1      bus 1, vydání 0.1
 master   <bus>.<mqtt>.<vydání>        1.3.0.0    bus 1, mqtt 3, vydání 0.0
-HA       <mqtt>.<vydání>              3.0.0      mqtt 3, vydání 0.0
+HA       <mqtt>.<vydání>              3.0.1      mqtt 3, vydání 0.1
 ```
 
 Verzi s MQTT generací 3 koordinují všechny tři repozitáře pod značkou
 `mqtt-compat-3`. Přidává párovací klíč, challenge pro každé spuštění a podepsaný
 příkaz `begin` pro OTA masteru; nemění protokol bootloaderu. Verze masteru je
-`1.3.0.0`, Home Assistant `3.0.0`. Firmware modulu MQTT generaci nenese.
+`1.3.0.0`, Home Assistant `3.0.1` (značka `3.0.0` byla koordinované vydání
+kompatibility 3). Firmware modulu MQTT generaci nenese.
 
 ## Kontroly
 

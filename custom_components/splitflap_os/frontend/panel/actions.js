@@ -1,7 +1,7 @@
 /** Panel component logic. */
 
-import { formatMessage } from "../utils.js?v=3.0.0";
-import { DEFAULT_DRUM } from "../constants.js?v=3.0.0";
+import { formatMessage } from "../utils.js?v=3.0.1";
+import { DEFAULT_DRUM } from "../constants.js?v=3.0.1";
 
 export const PanelMixin = (Base) => class extends Base {
   _onInput(event) {
@@ -573,10 +573,14 @@ export const PanelMixin = (Base) => class extends Base {
   }
 
   async _saveSettings() {
-    // Settings now live in two containers (Display and Apps sub-tabs);
-    // saving always persists everything that is visible.
+    // Settings now live in three containers (Display, Apps and Simulation
+    // sub-tabs); saving always persists everything that is visible.
     const values = {};
-    for (const id of ["displaySettingsGroups", "appsSettingsGroups"]) {
+    for (const id of [
+      "displaySettingsGroups",
+      "appsSettingsGroups",
+      "simulationSettingsGroups",
+    ]) {
       const root = this.shadowRoot.getElementById(id);
       if (!root) continue;
       Object.assign(values, this._collectSettings(root));

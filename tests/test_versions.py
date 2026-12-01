@@ -79,9 +79,13 @@ class VersionLockstepTests(unittest.TestCase):
         self.compat = const_mqtt_compat(self.const_text)
 
     def test_paired_master_ota_generation_is_pinned(self) -> None:
-        # Master firmware 1.3.0.0 requires the HMAC challenge/pairing contract.
+        # Master firmware 1.3.0.0 requires the HMAC challenge/pairing contract;
+        # the 3.x release line keeps it.
         self.assertEqual(self.compat, 3)
-        self.assertEqual(self.version, "3.0.0")
+        self.assertTrue(
+            self.version.startswith("3."),
+            f"VERSION {self.version!r} no longer belongs to the paired-OTA line",
+        )
 
     def test_version_is_compatible_with_mqtt_compat(self) -> None:
         match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", self.version)

@@ -60,20 +60,32 @@ DISPLAY_FIELDS = (
         ),
     ),
     SettingField(
+        key="debug_simulation_enabled",
+        label="Debug: simulate modules",
+        type="boolean",
+        default=False,
+        help=(
+            "For development only. Enables the offline module simulator. Set "
+            "the number of virtual modules in the field next to this switch; "
+            "simulation runs only while the switch is on and that number is "
+            "above zero. All MQTT commands are suppressed while simulation "
+            "is on, so real hardware does not move or flash. Scan, "
+            "calibration and firmware controls are disabled."
+        ),
+    ),
+    SettingField(
         key="debug_simulate_modules",
-        label="Debug: simulate modules (0 = off)",
+        label="Virtual modules (0 = none)",
         type="number",
         default=0,
         minimum=0,
         maximum=MAX_SIMULATED_MODULES,
         step=1,
         help=(
-            "For development only. Pretend this many modules are connected: "
-            "the panel previews that board and apps are checked against it, "
-            "even when the real master reports fewer. All MQTT commands are "
-            "suppressed while simulation is on, so real hardware does not "
-            "move or flash. Scan, calibration and firmware controls are "
-            "disabled."
+            "Number of virtual modules used while the simulation switch is "
+            "on. The panel previews that board and apps are checked against "
+            "it, even when the real master reports fewer. The saved count "
+            "does nothing while the switch is off."
         ),
     ),
     SettingField(

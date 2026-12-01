@@ -17,7 +17,8 @@ scripts; the panel uses WebSocket commands instead.
 | `save_playlist` / `delete_playlist` / `run_saved_playlist` | Manage named playlists. |
 | `set_settings` | Merge and persist settings. |
 
-While `debug_simulate_modules` is active, display/app services still update the
+While module simulation is active (`debug_simulation_enabled` is on and
+`debug_simulate_modules` is above `0`), display/app services still update the
 virtual preview, but every hardware service (`sync`, `scan`, `update`,
 `calibrate`, `home_all`, `record_all`, and firmware services) fails with a
 simulation notice instead of publishing MQTT.

@@ -1,8 +1,8 @@
 /** Shared panel chrome: header, tabs, modal shells, banners and toasts. */
 
-import { DOMAIN, VERSION } from "../constants.js?v=3.0.0";
-import { escapeAttr, escapeHtml, formatMessage } from "../utils.js?v=3.0.0";
-import { PANEL_STYLES } from "../styles.js?v=3.0.0";
+import { DOMAIN, VERSION } from "../constants.js?v=3.0.1";
+import { escapeAttr, escapeHtml, formatMessage } from "../utils.js?v=3.0.1";
+import { PANEL_STYLES } from "../styles.js?v=3.0.1";
 
 export const PanelMixin = (Base) =>
   class extends Base {
@@ -143,15 +143,18 @@ export const PanelMixin = (Base) =>
           this._subtabs[group] === node.dataset.sub
         );
       });
-      // The Display mock puts Save in the sub-tab bar. Apps keeps its own
-      // in-form button, so this one only belongs to the Display sub-tab.
+      // The Display and Simulation sub-tabs put Save in the sub-tab bar. Apps
+      // keeps its own in-form button, so this one does not belong there.
       const save = this.shadowRoot.querySelector(
         '[data-action="save-settings"].settings-save'
       );
       if (save) {
         save.classList.toggle(
           "hidden",
-          !(this._tab === "settings" && this._subtabs.settings === "display")
+          !(
+            this._tab === "settings" &&
+            ["display", "simulation"].includes(this._subtabs.settings)
+          )
         );
       }
     }

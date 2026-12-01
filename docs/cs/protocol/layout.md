@@ -91,12 +91,16 @@ Strukturální chyby nastavení platí dál. Panel po dobu zapnutí zobrazí odz
 
 ## Offline simulátor modulů
 
-Nastavení `debug_simulate_modules` (`0`–`255`, výchozí `0`) je silnější vývojová
-pomůcka. Nenulová hodnota vždy přebije zjištěný počet, i když master hlásí
-skutečné moduly. Integrace vytvoří virtuální ID modulů `1…N` a rám vyřeší
-stejně jako u hardwaru: `45` dá `3 × 15`, `100` dá `5 × 20` a `row_counts`
-dál určuje krátké řady. Poskytovatelé aplikací se kontrolují proti simulovanému
-rámu, takže aplikace pro velkou tabuli lze vyvíjet s několika fyzickými moduly.
+Simulaci modulů řídí dvě nastavení displeje: přepínač `debug_simulation_enabled`
+a počítadlo `debug_simulate_modules` (`0`–`255`, výchozí `0`). Simulace je
+aktivní jen tehdy, když je splněno obojí: přepínač je zapnutý **a** počítadlo je
+vyšší než nula. Samotné počítadlo nikdy nepotlačí hardwarový provoz, takže
+testovací tabuli lze mít nastavenou i při vypnutém přepínači. Nenulový efektivní
+počet vždy přebije zjištěný počet, i když master hlásí skutečné moduly. Integrace
+vytvoří virtuální ID modulů `1…N` a rám vyřeší stejně jako u hardwaru: `45` dá
+`3 × 15`, `100` dá `5 × 20` a `row_counts` dál určuje krátké řady.
+Poskytovatelé aplikací se kontrolují proti simulovanému rámu, takže aplikace pro
+velkou tabuli lze vyvíjet s několika fyzickými moduly.
 
 Po dobu simulace:
 
@@ -105,8 +109,8 @@ Po dobu simulace:
   se žádný modul nehýbe, neskenuje, nekalibruje ani nepřepisuje;
 - příkazy scan, sync, update, kalibrace, home/record, firmware a OTA masteru
   skončí oznámením o simulaci;
-- živé stavové payloady se ignorují a po návratu nastavení na `0` se obnoví
-  poslední skutečný stav modulů.
+- živé stavové payloady se ignorují a poslední skutečný stav modulů se obnoví po
+  vypnutí přepínače nebo snížení počtu na `0`.
 
 Existující přepínač `debug_ignore_module_limit` je nezávislý: ponechte jej
 zapnutý, pokud chcete mít povolené všechny karty aplikací bez ohledu na velikost

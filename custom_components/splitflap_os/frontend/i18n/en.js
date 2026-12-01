@@ -15,6 +15,7 @@ export const PANEL = {
   subtab_drums: "DRUMS",
   subtab_display: "DISPLAY",
   subtab_apps: "APPS",
+  subtab_simulation: "SIMULATION",
   subtab_system: "SYSTEM",
   subtab_module_ota: "MODULE OTA",
   subtab_master_ota: "MASTER OTA",
@@ -59,7 +60,7 @@ export const PANEL = {
   settings: "SETTINGS",
   display_settings: "Display settings",
   display_settings_hint:
-    "Layout, appearance and developer flags for this display.",
+    "Layout and appearance for this display.",
   display_group_geometry: "Board Geometry",
   display_group_geometry_hint: "Leave 0 or blank for auto-detection",
   display_hint_row_counts: "e.g. 3,3,1",
@@ -68,9 +69,16 @@ export const PANEL = {
   display_group_developer: "Developer Flags",
   display_hint_debug_ignore_module_limit:
     "Preview larger frame than detected hardware",
-  display_hint_debug_simulate_modules: "Virtual modules (0 = real hardware)",
+  display_group_simulation: "Module simulation",
+  display_hint_debug_simulation_enabled:
+    "Enable the offline module simulator",
+  display_hint_debug_simulate_modules:
+    "Virtual modules used while the switch is on",
   display_hint_debug_allow_incompatible_firmware:
     "Bypass bus/OTA compatibility check",
+  simulation_settings: "Module simulation",
+  simulation_settings_hint:
+    "Run the panel and apps against a virtual board. No MQTT command leaves Home Assistant while the switch is on.",
   app_settings: "App settings",
   connection: "CONNECTION",
   backup_restore: "BACKUP & RESTORE",
@@ -563,7 +571,8 @@ export const SETTINGS = {
     rows: "Frame rows (0 = auto)",
     cols: "Frame columns (0 = auto)",
     debug_ignore_module_limit: "Debug: ignore module limits",
-    debug_simulate_modules: "Debug: simulate modules (0 = off)",
+    debug_simulation_enabled: "Debug: simulate modules",
+    debug_simulate_modules: "Virtual modules (0 = none)",
     debug_allow_incompatible_firmware: "Debug: allow incompatible firmware",
     ui_scale: "Preview scale (%)",
     theme: "Panel theme",
@@ -579,7 +588,9 @@ export const SETTINGS = {
     debug_ignore_module_limit:
       "For development only. Use the configured frame even when fewer modules are detected, and allow apps that need a larger board. Cells without a physical module are shown in the preview but are not sent to the master.",
     debug_simulate_modules:
-      "For development only. Pretend this many modules are connected: the panel previews that board and apps are checked against it, even when the real master reports fewer. All MQTT commands are suppressed while simulation is on, so real hardware does not move or flash. Scan, calibration and firmware controls are disabled.",
+      "Number of virtual modules used while the simulation switch is on. The panel previews that board and apps are checked against it, even when the real master reports fewer. The saved count does nothing while the switch is off.",
+    debug_simulation_enabled:
+      "For development only. Enables the offline module simulator. Set the number of virtual modules in the field next to this switch; simulation runs only while the switch is on and that number is above zero. All MQTT commands are suppressed while simulation is on, so real hardware does not move or flash. Scan, calibration and firmware controls are disabled.",
     debug_allow_incompatible_firmware:
       "For development only. Allow flashing a published firmware whose bus or OTA generation does not match the master. Known mismatches are blocked unless this option is enabled.",
     ui_scale:

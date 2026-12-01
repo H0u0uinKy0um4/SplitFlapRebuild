@@ -15,6 +15,7 @@ export const PANEL = {
   subtab_drums: "BUBNY",
   subtab_display: "DISPLEJ",
   subtab_apps: "APLIKACE",
+  subtab_simulation: "SIMULACE",
   subtab_system: "SYSTÉM",
   subtab_module_ota: "OTA MODULŮ",
   subtab_master_ota: "OTA MASTERU",
@@ -59,7 +60,7 @@ export const PANEL = {
   settings: "NASTAVENÍ",
   display_settings: "Nastavení displeje",
   display_settings_hint:
-    "Rozvržení, vzhled a vývojářské volby tohoto displeje.",
+    "Rozvržení a vzhled tohoto displeje.",
   display_group_geometry: "Rozvržení desky",
   display_group_geometry_hint: "0 nebo prázdné = automatické rozpoznání",
   display_hint_row_counts: "např. 3,3,1",
@@ -68,9 +69,16 @@ export const PANEL = {
   display_group_developer: "Vývojářské volby",
   display_hint_debug_ignore_module_limit:
     "Náhled většího rámu než detekovaný hardware",
-  display_hint_debug_simulate_modules: "Virtuální moduly (0 = skutečný hardware)",
+  display_group_simulation: "Simulace modulů",
+  display_hint_debug_simulation_enabled:
+    "Zapnout offline simulátor modulů",
+  display_hint_debug_simulate_modules:
+    "Virtuální moduly použité při zapnutém přepínači",
   display_hint_debug_allow_incompatible_firmware:
     "Obcházet kontrolu kompatibility sběrnice/OTA",
+  simulation_settings: "Simulace modulů",
+  simulation_settings_hint:
+    "Spustí panel a aplikace proti virtuální tabuli. Dokud je přepínač zapnutý, neodejde z Home Assistantu žádný MQTT příkaz.",
   app_settings: "Nastavení aplikací",
   connection: "PŘIPOJENÍ",
   backup_restore: "ZÁLOHA A OBNOVA",
@@ -565,7 +573,8 @@ export const SETTINGS = {
     rows: "Řádky rámu (0 = auto)",
     cols: "Sloupce rámu (0 = auto)",
     debug_ignore_module_limit: "Ladění: ignorovat limity modulů",
-    debug_simulate_modules: "Ladění: simulovat moduly (0 = vypnuto)",
+    debug_simulation_enabled: "Ladění: simulovat moduly",
+    debug_simulate_modules: "Virtuální moduly (0 = žádné)",
     debug_allow_incompatible_firmware: "Ladění: povolit nekompatibilní firmware",
     ui_scale: "Měřítko náhledu (%)",
     theme: "Motiv panelu",
@@ -581,7 +590,9 @@ export const SETTINGS = {
     debug_ignore_module_limit:
       "Pouze pro vývoj. Použije nastavený rám, i když je nalezeno méně modulů, a povolí aplikace vyžadující větší tabuli. Buňky bez fyzického modulu se zobrazí v náhledu, ale neodesílají se masteru.",
     debug_simulate_modules:
-      "Pouze pro vývoj. Předstírá připojení zadaného počtu modulů: panel zobrazí takovou tabuli a aplikace se kontrolují podle ní, i když master hlásí méně modulů. Po dobu simulace se potlačí všechny MQTT příkazy, aby se skutečný hardware nehýbal ani nepřepisoval. Skenování, kalibrace a OTA jsou zakázané.",
+      "Počet virtuálních modulů použitých při zapnutém přepínači simulace. Panel zobrazí takovou tabuli a aplikace se kontrolují podle ní, i když master hlásí méně modulů. Uložený počet nic nedělá, dokud je přepínač vypnutý.",
+    debug_simulation_enabled:
+      "Pouze pro vývoj. Zapne offline simulátor modulů. Počet virtuálních modulů nastavte v poli vedle přepínače; simulace běží jen tehdy, když je přepínač zapnutý a počet je vyšší než nula. Po dobu simulace se potlačí všechny MQTT příkazy, aby se skutečný hardware nehýbal ani nepřepisoval. Skenování, kalibrace a OTA jsou zakázané.",
     debug_allow_incompatible_firmware:
       "Pouze pro vývoj. Povolí zápis publikovaného firmwaru, jehož sběrnice nebo generace OTA neodpovídá masteru. Známé nesoulady jsou blokovány, pokud tato volba není zapnutá.",
     ui_scale:

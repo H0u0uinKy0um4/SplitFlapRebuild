@@ -17,7 +17,8 @@ skripty; panel používá WebSocket příkazy.
 | `save_playlist` / `delete_playlist` / `run_saved_playlist` | Správa pojmenovaných playlistů. |
 | `set_settings` | Sloučí a uloží nastavení. |
 
-Když je aktivní `debug_simulate_modules`, služby pro zobrazení a aplikace dál
+Když je aktivní simulace modulů (`debug_simulation_enabled` je zapnutý a
+`debug_simulate_modules` je vyšší než `0`), služby pro zobrazení a aplikace dál
 aktualizují virtuální náhled, ale všechny hardwarové služby (`sync`, `scan`,
 `update`, `calibrate`, `home_all`, `record_all` a firmware) skončí oznámením o
 simulaci místo odeslání MQTT.

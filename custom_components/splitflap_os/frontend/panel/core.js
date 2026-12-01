@@ -1,16 +1,16 @@
 /** Panel component logic. */
 
-import { COLOR_CODES, DEFAULT_DRUM, DOMAIN, STYLES } from "../constants.js?v=3.0.0";
-import { PANEL_I18N, SETTINGS_I18N } from "../i18n/index.js?v=3.0.0";
-import { escapeAttr, escapeHtml, formatMessage } from "../utils.js?v=3.0.0";
+import { COLOR_CODES, DEFAULT_DRUM, DOMAIN, STYLES } from "../constants.js?v=3.0.1";
+import { PANEL_I18N, SETTINGS_I18N } from "../i18n/index.js?v=3.0.1";
+import { escapeAttr, escapeHtml, formatMessage } from "../utils.js?v=3.0.1";
 import {
   normalizeBoard,
   normalizeLayoutError,
   normalizeSnapshot,
-} from "../snapshot-adapter.js?v=3.0.0";
-import { createCalibrationFlow } from "./calibration-flow.js?v=3.0.0";
-import { createBulkOtaFlow } from "./bulk-ota-flow.js?v=3.0.0";
-import { createMasterOtaFlow } from "./master-ota-flow.js?v=3.0.0";
+} from "../snapshot-adapter.js?v=3.0.1";
+import { createCalibrationFlow } from "./calibration-flow.js?v=3.0.1";
+import { createBulkOtaFlow } from "./bulk-ota-flow.js?v=3.0.1";
+import { createMasterOtaFlow } from "./master-ota-flow.js?v=3.0.1";
 
 const SIMULATOR_BLOCKED_COMMANDS = new Set([
   "calibrate",
@@ -124,7 +124,7 @@ export const PanelMixin = (Base) => class extends Base {
       // a page with no visible subpage.
       const known = {
         tuning: ["commands", "map", "autotune", "teach", "drum"],
-        settings: ["display", "apps", "drum", "system"],
+        settings: ["display", "apps", "drum", "simulation", "system"],
         system: ["module", "master", "connection"],
       };
       for (const [group, subs] of Object.entries(known)) {

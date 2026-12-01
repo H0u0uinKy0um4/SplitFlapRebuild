@@ -29,6 +29,7 @@ from .const import (
     ANIMATION_ORDERS,
     CONF_DEBUG_ALLOW_INCOMPATIBLE_FIRMWARE,
     CONF_DEBUG_IGNORE_MODULE_LIMIT,
+    CONF_DEBUG_SIMULATION_ENABLED,
     CONF_DEBUG_SIMULATE_MODULES,
     DOMAIN,
     ENGINE_STORAGE_VERSION,
@@ -180,10 +181,10 @@ class AppEngine:
             except (TypeError, ValueError):
                 self.playlist_delay = 5.0
 
-        # Apply the saved simulator flag before the first panel snapshot. The
+        # Apply the saved simulator switch before the first panel snapshot. The
         # coordinator then owns the virtual module set and the MQTT safety
         # guard; no hardware command is published while it is active.
-        self.coordinator.set_simulation(self.debug_simulate_modules)
+        self.coordinator.set_simulation(self.simulated_module_count)
         self._layout_cache_key = None
         self._layout_cache = None
 
@@ -222,12 +223,26 @@ class AppEngine:
         return _as_bool(self.settings.get(CONF_DEBUG_IGNORE_MODULE_LIMIT, False))
 
     @property
+    def debug_simulation_enabled(self) -> bool:
+        """Whether the offline module simulator switch is on."""
+
+        return _as_bool(self.settings.get(CONF_DEBUG_SIMULATION_ENABLED, False))
+
+    @property
     def debug_simulate_modules(self) -> int:
-        """Number of virtual modules to simulate; ``0`` disables simulation."""
+        """Configured number of virtual modules, even while the switch is off."""
 
         return coerce_simulated_count(
             self.settings.get(CONF_DEBUG_SIMULATE_MODULES, 0)
         )
+
+    @property
+    def simulated_module_count(self) -> int:
+        """Effective simulator count: zero unless the switch is on."""
+
+        if not self.debug_simulation_enabled:
+            return 0
+        return self.debug_simulate_modules
 
     @property
     def debug_allow_incompatible_firmware(self) -> bool:
@@ -357,7 +372,8 @@ class AppEngine:
                 "cols": cols,
                 "module_count": self.coordinator.modules_count,
                 "real_module_count": self.coordinator.real_modules_count,
-                "simulated_modules": self.debug_simulate_modules,
+                "simulated_modules": self.simulated_module_count,
+                "simulation_enabled": self.simulated_module_count > 0,
                 "debug_module_limit": self.debug_ignore_module_limit,
                 **{
                     key: value
@@ -421,6 +437,8 @@ class AppEngine:
                 cleaned[key] = ",".join(str(count) for count in counts)
             elif key == CONF_DEBUG_IGNORE_MODULE_LIMIT:
                 cleaned[key] = _as_bool(value)
+            elif key == CONF_DEBUG_SIMULATION_ENABLED:
+                cleaned[key] = _as_bool(value)
             elif key == CONF_DEBUG_SIMULATE_MODULES:
                 cleaned[key] = coerce_simulated_count(value)
             elif key == "ui_scale":
@@ -446,11 +464,22 @@ class AppEngine:
 
         candidate = {**self.settings, **cleaned}
         debug = _as_bool(candidate.get(CONF_DEBUG_IGNORE_MODULE_LIMIT, False))
-        simulated = coerce_simulated_count(
-            candidate.get(CONF_DEBUG_SIMULATE_MODULES, 0)
+        simulation_enabled = _as_bool(
+            candidate.get(CONF_DEBUG_SIMULATION_ENABLED, False)
+        )
+        simulated = (
+            coerce_simulated_count(candidate.get(CONF_DEBUG_SIMULATE_MODULES, 0))
+            if simulation_enabled
+            else 0
         )
         module_count = simulated or self.coordinator.real_modules_count
-        layout_keys = {"rows", "cols", "row_counts", CONF_DEBUG_SIMULATE_MODULES}
+        layout_keys = {
+            "rows",
+            "cols",
+            "row_counts",
+            CONF_DEBUG_SIMULATION_ENABLED,
+            CONF_DEBUG_SIMULATE_MODULES,
+        }
         layout = resolve_layout(
             module_count,
             candidate.get("rows", 0),

@@ -22,14 +22,15 @@ either compatibility axis.
 ```text
 slave    <bus>.<release>              1.0.1      bus 1, release 0.1
 master   <bus>.<mqtt>.<release>       1.3.0.0    bus 1, mqtt 3, release 0.0
-HA       <mqtt>.<release>             3.0.0      mqtt 3, release 0.0
+HA       <mqtt>.<release>             3.0.1      mqtt 3, release 0.1
 ```
 
 The MQTT generation 3 release is coordinated across the three repositories
 with the tag `mqtt-compat-3`. It adds a pairing key, a per-boot challenge and a
 signed `begin` command to master OTA; it does not change the bootloader
-protocol. The master release is `1.3.0.0`; Home Assistant is `3.0.0`. Slave
-firmware does not carry an MQTT generation.
+protocol. The master release is `1.3.0.0`; Home Assistant is `3.0.1` (the
+`3.0.0` tag was the coordinated compatibility-3 release). Slave firmware does
+not carry an MQTT generation.
 
 ## Checks
 

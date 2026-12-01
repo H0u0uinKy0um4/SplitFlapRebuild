@@ -26,7 +26,7 @@ NAME: Final = "Split-Flap OS"
 # so the coordinator can compare it with the master's payload without parsing
 # the string.
 MQTT_COMPAT: Final = 3
-VERSION: Final = "3.0.0"
+VERSION: Final = "3.0.1"
 
 CONF_TOPIC_PREFIX: Final = "topic_prefix"
 CONF_NAME: Final = "name"
@@ -35,6 +35,7 @@ CONF_NAME: Final = "name"
 # engine, snapshots, WebSocket state, logs or the panel.
 CONF_MASTER_OTA_KEY: Final = "master_ota_key"
 CONF_DEBUG_IGNORE_MODULE_LIMIT: Final = "debug_ignore_module_limit"
+CONF_DEBUG_SIMULATION_ENABLED: Final = "debug_simulation_enabled"
 CONF_DEBUG_SIMULATE_MODULES: Final = "debug_simulate_modules"
 CONF_DEBUG_ALLOW_INCOMPATIBLE_FIRMWARE: Final = "debug_allow_incompatible_firmware"
 DEFAULT_TOPIC_PREFIX: Final = "splitflap"
@@ -108,6 +109,7 @@ __all__ = [
     "CONF_TOPIC_PREFIX",
     "CONF_DEBUG_ALLOW_INCOMPATIBLE_FIRMWARE",
     "CONF_DEBUG_IGNORE_MODULE_LIMIT",
+    "CONF_DEBUG_SIMULATION_ENABLED",
     "CONF_DEBUG_SIMULATE_MODULES",
     "CONF_MASTER_OTA_KEY",
     "COORDINATOR_STORAGE_VERSION",

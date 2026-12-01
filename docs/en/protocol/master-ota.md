@@ -8,7 +8,7 @@ module updates travel over the RS485 bootloader. Home Assistant never speaks
 RS485. Master updates are authenticated and the transport is TLS.
 
 Master self-update requires master firmware with `mqtt_compat` 3 (for example
-`1.3.0.0`) and this integration's `MQTT_COMPAT` 3 (`3.0.0`). Older masters keep
+`1.3.0.0`) and this integration's `MQTT_COMPAT` 3 (`3.0.1`). Older masters keep
 handling display and slave OTA normally; the Master OTA card still appears but
 flashing is blocked.
 

@@ -43,6 +43,7 @@ const FIELDS = [
   { key: "ui_scale", type: "number" },
   { key: "page_delay", type: "number" },
   { key: "debug_ignore_module_limit", type: "boolean" },
+  { key: "debug_simulation_enabled", type: "boolean" },
   { key: "debug_simulate_modules", type: "number" },
   { key: "debug_allow_incompatible_firmware", type: "boolean" },
 ];
@@ -81,11 +82,34 @@ test("one backend group becomes the three mock sections", () => {
   ]);
   assert.deepEqual(groups[2].fields.map((field) => field.key), [
     "debug_ignore_module_limit",
-    "debug_simulate_modules",
     "debug_allow_incompatible_firmware",
   ]);
   assert.equal(groups[0].columns, 3);
   assert.equal(groups[2].toggle, true);
+});
+
+test("simulation gets its own switch plus counter group", () => {
+  const panel = new SettingsPanel();
+  const groups = panel._simulationGroups([{ key: "display", fields: FIELDS }]);
+
+  assert.deepEqual(groups.map((group) => group.key), ["display_simulation"]);
+  assert.deepEqual(groups[0].fields.map((field) => field.key), [
+    "debug_simulation_enabled",
+    "debug_simulate_modules",
+  ]);
+  assert.equal(groups[0].toggle, true);
+});
+
+test("simulation sub-tab is a separate settings page with a save seam", () => {
+  assert.match(
+    html,
+    /data-action="subtab" data-group="settings" data-sub="simulation"/
+  );
+  assert.match(
+    html,
+    /id="simulationSettingsGroups" class="settings-groups"/
+  );
+  assert.match(html, /data-subpage="settings" data-sub="simulation"/);
 });
 
 test("generated markup keeps every input and the toggle switch seams", () => {
@@ -95,6 +119,7 @@ test("generated markup keeps every input and the toggle switch seams", () => {
   );
   const groups = panel._displayGroups([{ key: "display", fields: FIELDS }]);
   const markup = groups
+    .concat(panel._simulationGroups([{ key: "display", fields: FIELDS }]))
     .map((group) => panel._settingsGroupHtml(group, values))
     .join("");
 
@@ -107,5 +132,6 @@ test("generated markup keeps every input and the toggle switch seams", () => {
   assert.match(markup, /settings-slider/);
   assert.match(markup, /display_hint_row_counts/);
   assert.match(markup, /display_hint_debug_ignore_module_limit/);
+  assert.match(markup, /display_hint_debug_simulation_enabled/);
   assert.match(markup, /display_hint_debug_simulate_modules/);
 });

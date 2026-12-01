@@ -1,7 +1,7 @@
-/** Settings tab: display/app settings, drums, OTA and system info. */
+/** Settings tab: display/app settings, drums, simulation, OTA and system info. */
 
-import { DOMAIN, VERSION } from "../../constants.js?v=3.0.0";
-import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=3.0.0";
+import { DOMAIN, VERSION } from "../../constants.js?v=3.0.1";
+import { escapeAttr, escapeHtml, formatMessage } from "../../utils.js?v=3.0.1";
 
 const checkedSettingValue = (value) =>
   value === true ||
@@ -12,15 +12,19 @@ const checkedSettingValue = (value) =>
 // three clean sections from the settings mock without changing the setting
 // keys or the save path.
 const DISPLAY_GEOMETRY_KEYS = new Set(["row_counts", "rows", "cols"]);
+const DISPLAY_SIMULATION_KEYS = new Set([
+  "debug_simulation_enabled",
+  "debug_simulate_modules",
+]);
 const DISPLAY_DEVELOPER_KEYS = new Set([
   "debug_ignore_module_limit",
-  "debug_simulate_modules",
   "debug_allow_incompatible_firmware",
 ]);
 const DISPLAY_FIELD_HINTS = {
   row_counts: "display_hint_row_counts",
   ui_scale: "display_hint_ui_scale",
   debug_ignore_module_limit: "display_hint_debug_ignore_module_limit",
+  debug_simulation_enabled: "display_hint_debug_simulation_enabled",
   debug_simulate_modules: "display_hint_debug_simulate_modules",
   debug_allow_incompatible_firmware:
     "display_hint_debug_allow_incompatible_firmware",
@@ -35,6 +39,7 @@ export const PanelMixin = (Base) =>
             <button class="subtab active" data-action="subtab" data-group="settings" data-sub="display">${this._t("subtab_display")}</button>
             <button class="subtab" data-action="subtab" data-group="settings" data-sub="apps">${this._t("subtab_apps")}</button>
             <button class="subtab" data-action="subtab" data-group="settings" data-sub="drum">${this._t("subtab_drums")}</button>
+            <button class="subtab" data-action="subtab" data-group="settings" data-sub="simulation">${this._t("subtab_simulation")}</button>
             <button class="subtab" data-action="subtab" data-group="settings" data-sub="system">${this._t("subtab_system")}</button>
             <button class="btn settings-save hidden" data-action="save-settings">${this._t("save_settings")}</button>
           </nav>
@@ -101,6 +106,18 @@ export const PanelMixin = (Base) =>
                 <span class="muted" id="drumEditorCharCount"></span>
               </div>
               <div class="list" id="savedDrums" style="margin-top:14px"></div>
+            </div>
+          </div>
+
+          <div class="subpage" data-subpage="settings" data-sub="simulation">
+            <div class="card settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h2>${this._t('simulation_settings')}</h2>
+                  <p class="muted">${this._t('simulation_settings_hint')}</p>
+                </div>
+              </div>
+              <div id="simulationSettingsGroups" class="settings-groups"></div>
             </div>
           </div>
 
@@ -396,7 +413,7 @@ export const PanelMixin = (Base) =>
       });
     }
 
-    /** Split the backend Display group into the three mock sections. */
+    /** Split the backend Display group into the clean sub-tab sections. */
     _displayGroups(groups) {
       const fields = groups.flatMap((group) =>
         Array.isArray(group.fields) ? group.fields : []
@@ -410,6 +427,7 @@ export const PanelMixin = (Base) =>
       const preferences = fields.filter(
         (field) =>
           !DISPLAY_GEOMETRY_KEYS.has(field.key) &&
+          !DISPLAY_SIMULATION_KEYS.has(field.key) &&
           !DISPLAY_DEVELOPER_KEYS.has(field.key)
       );
       return [
@@ -437,6 +455,26 @@ export const PanelMixin = (Base) =>
           fields: developer,
         },
       ].filter((group) => group.fields.length > 0);
+    }
+
+    /** Simulation owns a dedicated sub-tab: one switch plus its counter. */
+    _simulationGroups(groups) {
+      const fields = groups
+        .flatMap((group) =>
+          Array.isArray(group.fields) ? group.fields : []
+        )
+        .filter((field) => DISPLAY_SIMULATION_KEYS.has(field.key));
+      if (!fields.length) return [];
+      return [
+        {
+          key: "display_simulation",
+          display: true,
+          name: this._t("display_group_simulation"),
+          columns: 2,
+          toggle: true,
+          fields,
+        },
+      ];
     }
 
     _settingsGroupHtml(group, settings, showHeading = true, paneKey = null) {
@@ -494,8 +532,11 @@ export const PanelMixin = (Base) =>
 
       const displayNode = this.shadowRoot.getElementById("displaySettingsGroups");
       const appsNode = this.shadowRoot.getElementById("appsSettingsGroups");
+      const simulationNode = this.shadowRoot.getElementById(
+        "simulationSettingsGroups"
+      );
       const appsNav = this.shadowRoot.getElementById("appsSettingsSubtabs");
-      if (!displayNode && !appsNode) return;
+      if (!displayNode && !appsNode && !simulationNode) return;
 
       // The group's "category" field routes it; anything unrecognized falls to
       // Display so a new backend group can never end up invisible.
@@ -506,6 +547,13 @@ export const PanelMixin = (Base) =>
         if (displayNode) {
           displayNode.innerHTML = this._displayGroups(displayGroups)
             .map((group) => this._settingsGroupHtml(group, settings))
+            .join("");
+        }
+        if (simulationNode) {
+          simulationNode.innerHTML = this._simulationGroups(displayGroups)
+            .map((group) =>
+              this._settingsGroupHtml(group, settings, false)
+            )
             .join("");
         }
         if (appsNav) {
@@ -538,7 +586,7 @@ export const PanelMixin = (Base) =>
 
       if (this._settingsDirty) return;
       const active = this.shadowRoot.activeElement;
-      for (const node of [displayNode, appsNode]) {
+      for (const node of [displayNode, appsNode, simulationNode]) {
         if (!node) continue;
         node.querySelectorAll("[data-setting]").forEach((input) => {
           if (input === active) return;

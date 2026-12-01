@@ -8,7 +8,7 @@ aktualizace modulů běží přes RS485 bootloader. Home Assistant nikdy nemluv�
 RS485. Aktualizace masteru jsou ověřené podpisem a přenos běží přes TLS.
 
 Aktualizace masteru vyžaduje firmware masteru s `mqtt_compat` 3 (například
-`1.3.0.0`) a tuto integraci s `MQTT_COMPAT` 3 (`3.0.0`). Starší mastery dál
+`1.3.0.0`) a tuto integraci s `MQTT_COMPAT` 3 (`3.0.1`). Starší mastery dál
 normálně zobrazují a aktualizují moduly; karta OTA masteru se zobrazí, ale zápis
 je zablokovaný.
 

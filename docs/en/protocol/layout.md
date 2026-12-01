@@ -91,8 +91,12 @@ while the switch is on. Disable it before normal use.
 
 ## Offline module simulator
 
-The display setting `debug_simulate_modules` (`0`–`255`, default `0`) is a
-stronger development aid. A non-zero value always overrides the detected count,
+Module simulation is controlled by two display settings: the
+`debug_simulation_enabled` switch and the `debug_simulate_modules` counter
+(`0`–`255`, default `0`). Simulation is active only when both are set: the
+switch is on **and** the counter is above zero. The counter alone never
+suppresses hardware traffic, so a test board can stay configured while the
+switch is off. A non-zero effective count always overrides the detected count,
 even when the master reports real modules. The integration builds virtual module
 IDs `1…N` and resolves the frame the same way as for real hardware: `45` gives
 `3 × 15`, `100` gives `5 × 20`, and `row_counts` still controls short rows. App
@@ -107,7 +111,7 @@ While simulation is active:
 - scan, sync, update, calibration, home/record, firmware and master firmware
   commands fail with a simulation notice;
 - live status payloads are ignored, and the last real module state is restored
-  when the setting returns to `0`.
+  when the switch is turned off or the counter reaches `0`.
 
 The existing `debug_ignore_module_limit` switch is independent: leave it on if
 you also want every app card enabled regardless of the simulated board size.

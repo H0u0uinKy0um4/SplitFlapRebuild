@@ -12,7 +12,7 @@ Není potřeba přidávat žádný zdroj do Lovelace.
 | **Control** | Živý náhled, víceřádkové psaní, tlačítka barevných lístků, startovní sloupec, pořadí odesílání, rychlost, tvorba playlistu a uložené playlisty. |
 | **Apps** | Karty aplikací s dostupností, ozubené kolečko pro nastavení aplikace, tlačítko režimu a spuštění/zastavení. |
 | **Tuning** | Záložky Commands, Map, Auto-tune, Teach a Drum. |
-| **Settings** | Záložky Display, Apps, Drums a System. System má vnořené OTA modulů, OTA masteru a Připojení a zálohu. |
+| **Settings** | Záložky Display, Apps, Drums, Simulace a System. System má vnořené OTA modulů, OTA masteru a Připojení a zálohu. |
 
 ## Control
 
@@ -56,7 +56,7 @@ očekávané.
 
 Záložka Display je jedna karta se třemi sekcemi: **Rozvržení desky**,
 **Předvolby** a **Vývojářské volby**. Rozvržení používá kompaktní třísloupcovou
-mřížku, předvolby dvousloupcovou a vývojářské možnosti jsou přepínače.
+mřížku, předvolby dvousloupcovou a zbývající vývojářské možnosti jsou přepínače.
 **Uložit nastavení** je v liště podzáložek.
 
 | Klíč | Význam |
@@ -64,7 +64,6 @@ mřížku, předvolby dvousloupcovou a vývojářské možnosti jsou přepínač
 | `row_counts` | Počet modulů v každé fyzické řadě oddělený čárkou, například `3,3,1`. Prázdná hodnota znamená automaticky. |
 | `rows`, `cols` | Rozměry rámu. `0` je odvodí z počtu zjištěných modulů. |
 | `debug_ignore_module_limit` | Ladící přepínač: použije nastavený rám, i když je nalezeno méně modulů, a povolí aplikace, které obvykle potřebují větší tabuli. Výchozí `false`. |
-| `debug_simulate_modules` | Ladící číslo `0`–`255`: předstírá připojení zadaného počtu modulů. `0` použije skutečný hardware. Výchozí `0`. |
 | `debug_allow_incompatible_firmware` | Ladící přepínač: povolí zápis firmwaru, jehož generace sběrnice nebo OTA neodpovídá masteru. Výchozí `false`. |
 | `ui_scale` | Měřítko náhledu v procentech (`50`–`200`, výchozí `100`). |
 | `theme` | `auto` (podle Home Assistantu), `light` nebo `dark`. |
@@ -77,12 +76,19 @@ celý nastavený rám a karty aplikací jsou povolené, ale buňky bez fyzickéh
 se při odesílání příkazů přeskočí. Před běžným použitím displeje ladění znovu
 vypněte. Viz [ladící přepínač](../protocol/layout.md#ladici-prepinac).
 
-Když je `debug_simulate_modules` vyšší než `0`, stavový řádek navíc zobrazí
-odznak **SIM** s virtuálním počtem. Panel zobrazí zadaný počet modulů, i když je
-master offline nebo hlásí jen dva. Aplikace se kontrolují proti simulovanému
-rámu, takže poskytovatele vyžadující 45–100 modulů lze vyvíjet na malém stole.
-Po dobu simulace se potlačí všechny MQTT příkazy a skenování, kalibrace a OTA
-skončí oznámením. Po návratu počtu na `0` se obnoví skutečný stav modulů.
+### Záložka Simulace
+
+Simulace modulů má vlastní podzáložku s přepínačem **Ladění: simulovat moduly**
+a počítadlem **Virtuální moduly** (`0`–`255`). Simulace běží jen tehdy, když je
+přepínač zapnutý a počítadlo je vyšší než `0`; uložený počet nic nedělá, dokud
+je přepínač vypnutý. Vypnutím přepínače nebo nastavením počtu na `0` se obnoví
+skutečný stav modulů.
+
+Při zapnuté simulaci stavový řádek zobrazí odznak **SIM N** s virtuálním počtem.
+Panel zobrazí zadaný počet modulů, i když je master offline nebo hlásí jen dva.
+Aplikace se kontrolují proti simulovanému rámu, takže poskytovatele vyžadující
+45–100 modulů lze vyvíjet na malém stole. Po dobu simulace se potlačí všechny
+MQTT příkazy a skenování, kalibrace a OTA skončí oznámením.
 
 ### Záložka Apps
 
